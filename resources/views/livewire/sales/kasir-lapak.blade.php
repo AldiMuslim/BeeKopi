@@ -105,50 +105,78 @@
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <!-- Grid Menu Produk -->
                 <div class="lg:col-span-2 space-y-4">
-                    <input type="text" wire:model.live="search" placeholder="Cari nama menu kopi..."
-                        class="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white">
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <div class="relative flex-1">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 pointer-events-none">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </span>
+                            <input type="text" wire:model.live.debounce.200ms="search" placeholder="Cari nama menu kopi..."
+                                class="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white">
+                        </div>
+
+                        <!-- Category Pill Tabs -->
+                        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs shrink-0">
+                            @foreach (['' => 'Semua', 'Kopi' => 'Kopi', 'Non-Kopi' => 'Non-Kopi', 'Snack' => 'Snack'] as $katVal => $katLabel)
+                                <button type="button" wire:click="$set('kategoriFilter', '{{ $katVal }}')"
+                                    class="px-3 py-2 rounded-xl font-bold transition whitespace-nowrap {{ $kategoriFilter === $katVal ? 'bg-amber-600 text-white shadow-sm' : 'bg-white text-gray-600 border border-gray-200 hover:border-amber-300' }}">
+                                    {{ $katLabel }}
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
 
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                         @forelse ($stokLapaks as $stok)
-                            <div wire:click="tambahKeKeranjang({{ $stok->produk_id }})"
-                                class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:border-amber-400 cursor-pointer transition relative flex flex-col justify-between">
+                            <button type="button" wire:click="tambahKeKeranjang({{ $stok->produk_id }})"
+                                @disabled($stok->jumlah_stok <= 0)
+                                class="text-left bg-white p-4 rounded-2xl shadow-sm border border-gray-100 hover:border-amber-400 hover:shadow-md active:scale-[0.98] disabled:opacity-55 disabled:cursor-not-allowed transition relative flex flex-col justify-between group">
 
                                 @if ($stok->jumlah_stok <= $stok->stok_minimum && $stok->jumlah_stok > 0)
                                     <span
-                                        class="absolute top-2 right-2 px-2 py-0.5 bg-amber-100 text-amber-700 text-[10px] font-bold rounded-full animate-pulse">Menipis</span>
+                                        class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-full">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                                        Menipis
+                                    </span>
                                 @elseif($stok->jumlah_stok <= 0)
                                     <span
-                                        class="absolute top-2 right-2 px-2 py-0.5 bg-rose-100 text-rose-700 text-[10px] font-bold rounded-full">Habis</span>
+                                        class="absolute top-2.5 right-2.5 px-2 py-0.5 bg-rose-100 text-rose-700 text-[10px] font-bold rounded-full">Habis</span>
                                 @endif
 
                                 <div>
-                                    <span class="text-xs text-gray-400 font-medium">{{ $stok->produk->kategori }}</span>
-                                    <h3 class="font-bold text-gray-800 text-sm mt-0.5">{{ $stok->produk->nama_produk }}
+                                    <span class="text-[10px] text-gray-400 uppercase font-bold tracking-wider">{{ $stok->produk->kategori }}</span>
+                                    <h3 class="font-bold text-gray-800 group-hover:text-amber-700 text-sm mt-0.5 transition">{{ $stok->produk->nama_produk }}
                                     </h3>
-                                    <p class="text-amber-600 font-extrabold text-sm mt-1">Rp
+                                    <p class="text-amber-600 font-black text-sm mt-1 tabular-nums">Rp
                                         {{ number_format($stok->produk->harga_jual, 0, ',', '.') }}</p>
                                 </div>
 
                                 <div
-                                    class="mt-3 pt-2 border-t border-gray-50 flex justify-between items-center text-xs">
-                                    <span class="text-gray-500">Stok:</span>
+                                    class="mt-3 pt-2 border-t border-gray-100 flex justify-between items-center text-xs w-full">
+                                    <span class="text-gray-400">Stok:</span>
                                     <span
-                                        class="font-bold {{ $stok->jumlah_stok <= $stok->stok_minimum ? 'text-amber-600' : 'text-gray-700' }}">
+                                        class="font-bold tabular-nums {{ $stok->jumlah_stok <= $stok->stok_minimum ? 'text-amber-600' : 'text-gray-700' }}">
                                         {{ $stok->jumlah_stok }} cup
                                     </span>
                                 </div>
-                            </div>
+                            </button>
                         @empty
-                            <div class="col-span-full py-8 text-center text-gray-400 text-xs">
-                                Tidak ada produk yang tersedia.
+                            <div class="col-span-full py-10 text-center bg-white rounded-2xl border border-dashed border-gray-200 space-y-2">
+                                <svg class="w-8 h-8 mx-auto text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                        d="M17 8h1a4 4 0 010 8h-1M3 8h14v9a4 4 0 01-4 4H7a4 4 0 01-4-4V8zm3-4h2m4 0h2" />
+                                </svg>
+                                <p class="text-gray-400 text-xs font-medium">Tidak ada produk yang sesuai atau stok belum tersedia.</p>
                             </div>
                         @endforelse
                     </div>
                 </div>
 
                 <!-- Panel Ringkasan Keranjang -->
-                <div
-                    class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between h-fit space-y-4">
+                <div id="panel-keranjang"
+                    class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between h-fit space-y-4">
                     <div>
                         <h2 class="font-bold text-gray-800 border-b border-gray-100 pb-3 text-sm">Keranjang Transaksi
                         </h2>
@@ -236,19 +264,38 @@
                             </div>
                         @endif
 
-                        <div class="flex justify-between items-center text-sm font-bold pt-2 border-t border-gray-50">
+                        <div class="flex justify-between items-center text-sm font-bold pt-2 border-t border-gray-100">
                             <span class="text-gray-700">Total:</span>
-                            <span class="text-amber-600 text-base">Rp
+                            <span class="text-amber-600 text-base tabular-nums">Rp
                                 {{ number_format($this->totalProses, 0, ',', '.') }}</span>
                         </div>
 
-                        <button wire:click="prosesTransaksi"
-                            class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg transition shadow-sm text-xs">
-                            Proses Transaksi
+                        <button wire:click="prosesTransaksi" wire:loading.attr="disabled"
+                            class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white font-bold rounded-xl transition shadow-sm text-xs">
+                            <span wire:loading.remove wire:target="prosesTransaksi">Proses Transaksi</span>
+                            <span wire:loading wire:target="prosesTransaksi">Memproses...</span>
                         </button>
                     </div>
                 </div>
             </div>
+
+            <!-- Floating Mobile Checkout Bar -->
+            @if (count($cart) > 0)
+                <div class="lg:hidden sticky bottom-3 z-30 bg-stone-900 dark:bg-slate-800 text-white p-3.5 rounded-2xl shadow-xl border border-amber-500/30 flex items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[10px] text-amber-300 font-bold uppercase block">
+                            {{ collect($cart)->sum('jumlah') }} Cup di Keranjang
+                        </span>
+                        <span class="text-base font-black tabular-nums">
+                            Rp {{ number_format($this->totalProses, 0, ',', '.') }}
+                        </span>
+                    </div>
+                    <a href="#panel-keranjang"
+                        class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-stone-950 font-extrabold text-xs rounded-xl transition shrink-0">
+                        Bayar Sekarang
+                    </a>
+                </div>
+            @endif
 
             <!-- Section 2: Tabel Log Riwayat Penjualan Lapak Ini -->
             <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">

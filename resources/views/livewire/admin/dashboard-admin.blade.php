@@ -55,7 +55,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <!-- KPI 1: Total Omzet -->
                 <div
-                    class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-start justify-between gap-3">
+                    class="bg-white p-5 rounded-2xl border border-gray-100 border-t-4 border-t-emerald-500 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition duration-150 flex items-start justify-between gap-3">
                     <div class="space-y-1 min-w-0">
                         <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Total Omzet
                             Penjualan</span>
@@ -79,7 +79,7 @@
 
                 <!-- KPI 2: Total Pengeluaran Operasional -->
                 <div
-                    class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-start justify-between gap-3">
+                    class="bg-white p-5 rounded-2xl border border-gray-100 border-t-4 border-t-rose-500 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition duration-150 flex items-start justify-between gap-3">
                     <div class="space-y-1 min-w-0">
                         <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Pengeluaran
                             Operasional</span>
@@ -101,7 +101,7 @@
 
                 <!-- KPI 3: Estimasi Laba Bersih (Net Cashflow) -->
                 <div
-                    class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-start justify-between gap-3">
+                    class="bg-white p-5 rounded-2xl border border-gray-100 border-t-4 border-t-amber-500 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition duration-150 flex items-start justify-between gap-3">
                     <div class="space-y-1 min-w-0">
                         <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Estimasi Laba
                             Bersih</span>
@@ -125,7 +125,7 @@
 
                 <!-- KPI 4: Total Cup Terjual -->
                 <div
-                    class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-start justify-between gap-3">
+                    class="bg-white p-5 rounded-2xl border border-gray-100 border-t-4 border-t-blue-500 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition duration-150 flex items-start justify-between gap-3">
                     <div class="space-y-1 min-w-0">
                         <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Volume Produk
                             Terjual</span>

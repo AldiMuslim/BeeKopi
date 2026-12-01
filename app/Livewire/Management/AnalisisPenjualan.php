@@ -96,9 +96,13 @@ class AnalisisPenjualan extends Component
             ->take(5)
             ->get();
 
-        // 4. Analisis Jam Sibuk Penjualan (Peak Hours)
+        // 4. Analisis Jam Sibuk Penjualan (Peak Hours - kompatibel MySQL & SQLite)
+        $hourExpr = DB::connection()->getDriverName() === 'sqlite'
+            ? "CAST(strftime('%H', created_at) AS INTEGER) as jam"
+            : 'HOUR(created_at) as jam';
+
         $jamSibuk = (clone $baseTransaksiQuery)
-            ->select(DB::raw('HOUR(created_at) as jam'), DB::raw('COUNT(*) as total_transaksi'), DB::raw('SUM(total_harga) as total_omzet'))
+            ->select(DB::raw($hourExpr), DB::raw('COUNT(*) as total_transaksi'), DB::raw('SUM(total_harga) as total_omzet'))
             ->groupBy('jam')
             ->orderBy('jam')
             ->get();

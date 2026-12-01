@@ -51,21 +51,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     })->name('dashboard');
 
     // Modul Sales
-    Route::prefix('sales')->name('sales.')->group(function () {
+    Route::prefix('sales')->name('sales.')->middleware('role:sales')->group(function () {
         Route::get('/kasir', KasirLapak::class)->name('kasir');
         Route::get('/laporan-penutupan', LaporanPenutupan::class)->name('laporan-penutupan');
         Route::get('/penerimaan-stok', PenerimaanStok::class)->name('penerimaan-stok');
     });
 
     // Modul Produksi
-    Route::prefix('produksi')->name('produksi.')->group(function () {
+    Route::prefix('produksi')->name('produksi.')->middleware('role:produksi')->group(function () {
         Route::get('/restock-lapak', PermintaanRestockLapak::class)->name('restock-lapak');
         Route::get('/bahan-baku', KelolaBahanBaku::class)->name('bahan-baku');
         Route::get('/racik-kopi', RacikKopi::class)->name('racik-kopi');
     });
 
     // Modul Management
-    Route::prefix('management')->name('management.')->group(function () {
+    Route::prefix('management')->name('management.')->middleware('role:management')->group(function () {
         Route::get('/analisis-penjualan', AnalisisPenjualan::class)->name('analisis-penjualan');
         Route::get('/verifikasi-laporan', VerifikasiLaporan::class)->name('verifikasi');
         Route::get('/alokasi-stok', AlokasiStok::class)->name('alokasi-stok');
@@ -73,7 +73,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     // Modul Admin
-    Route::prefix('admin')->name('admin.')->group(function () {
+    Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
         Route::get('/dashboard', DashboardAdmin::class)->name('dashboard');
         Route::get('/users', KelolaUser::class)->name('users');
         Route::get('/lapak', KelolaLapak::class)->name('lapak');

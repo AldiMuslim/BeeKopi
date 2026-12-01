@@ -149,39 +149,6 @@ class KelolaBahanBaku extends Component
         AuditLog::create($data);
     }
 
-    /**
-     * Sinkronisasi ulang nilai HPP pada semua produk yang menggunakan bahan baku ini
-     */
-    private function sinkronisasiHppProdukTerkait($bahanBakuId)
-    {
-        if (!Schema::hasColumn('produks', 'hpp')) {
-            return;
-        }
-
-        $produks = Produk::with('reseps.bahanBaku')
-            ->whereHas('reseps', fn($q) => $q->where('bahan_baku_id', $bahanBakuId))
-            ->get();
-
-        foreach ($produks as $produk) {
-            $totalHpp = 0;
-            foreach ($produk->reseps as $rsp) {
-                $bahan = $rsp->bahanBaku;
-                if (!$bahan) continue;
-
-                $hargaBahan  = $this->getHargaSatuan($bahan);
-                $takaran     = (float) ($rsp->takaran_per_cup ?? $rsp->jumlah_takaran ?? 0);
-                $satuanResep = $rsp->satuan ?? $bahan->satuan;
-
-                if ($hargaBahan > 0 && $takaran > 0) {
-                    $takaranGudang = $this->konversiNilaiStok($takaran, $satuanResep, $bahan->satuan);
-                    $totalHpp += ($takaranGudang * $hargaBahan);
-                }
-            }
-
-            $produk->update(['hpp' => round($totalHpp)]);
-        }
-    }
-
     public function openModalBahan()
     {
         $this->resetInput();
@@ -250,9 +217,6 @@ class KelolaBahanBaku extends Component
         DB::transaction(function () use ($isEdit, $stokLama, $data) {
             $bahan = BahanBaku::updateOrCreate(['id' => $this->bahan_baku_id], $data);
 
-            // Sinkronisasi HPP semua produk yang memakai bahan baku ini
-            $this->sinkronisasiHppProdukTerkait($bahan->id);
-
             // Catat jejak spesifik jika terjadi perubahan/koreksi stok manual oleh Admin
             if ($isEdit && (float) $stokLama !== (float) $this->stok) {
                 $selisih = (float) $this->stok - (float) $stokLama;
@@ -271,7 +235,7 @@ class KelolaBahanBaku extends Component
             }
         });
 
-        session()->flash('message', $isEdit ? 'Data master bahan baku & HPP resep terkait berhasil diperbarui!' : 'Bahan baku baru berhasil ditambahkan!');
+        session()->flash('message', $isEdit ? 'Data master bahan baku berhasil diperbarui!' : 'Bahan baku baru berhasil ditambahkan!');
         $this->showModalBahan = false;
         $this->resetInput();
     }

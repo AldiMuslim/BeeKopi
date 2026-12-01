@@ -2,8 +2,12 @@
 
 namespace App\Livewire\Management;
 
+use App\Models\AuditLog;
 use App\Models\Lapak;
 use App\Models\LaporanLapak;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -19,6 +23,8 @@ class VerifikasiLaporan extends Component
     public $selectedLaporan = null;
     public $showModalDetail = false;
     public $catatan_management = '';
+
+    protected $paginationTheme = 'tailwind';
 
     public function filterTab($status)
     {
@@ -45,47 +51,92 @@ class VerifikasiLaporan extends Component
         $this->reset(['selectedLaporan', 'catatan_management']);
     }
 
-    public function approve($id)
+    private function catatAudit(string $judul, ?string $rincian = null): void
     {
-        $laporan = LaporanLapak::findOrFail($id);
+        $hasKeterangan = Schema::hasColumn('audit_logs', 'keterangan');
 
-        if ($laporan->status !== 'pending') {
-            session()->flash('error', 'Laporan ini sudah diverifikasi sebelumnya.');
-            return;
+        $data = [
+            'user_id'   => Auth::id(),
+            'aktivitas' => ($rincian && !$hasKeterangan) ? "{$judul}: {$rincian}" : $judul,
+        ];
+
+        if ($rincian && $hasKeterangan) {
+            $data['keterangan'] = $rincian;
         }
 
-        $laporan->update([
-            'status' => 'approved',
-            'catatan_management' => $this->catatan_management ?: 'Laporan verified & setoran disetujui.',
-        ]);
+        AuditLog::create($data);
+    }
 
-        session()->flash('message', 'Laporan penutupan shift berhasil disetujui!');
-        $this->closeModal();
+    public function approve($id)
+    {
+        try {
+            DB::transaction(function () use ($id) {
+                $laporan = LaporanLapak::with('lapak')
+                    ->where('id', $id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($laporan->status !== 'pending') {
+                    throw new \Exception('Laporan ini sudah diverifikasi sebelumnya.');
+                }
+
+                $catatan = $this->catatan_management ?: 'Laporan verified & setoran disetujui.';
+                $laporan->update([
+                    'status'             => 'approved',
+                    'catatan_management' => $catatan,
+                ]);
+
+                $namaLapak = $laporan->lapak->nama_lapak ?? "Lapak #{$laporan->lapak_id}";
+                $this->catatAudit(
+                    'Verifikasi Laporan Shift Disetujui',
+                    "Menyetujui laporan {$namaLapak} tanggal {$laporan->tanggal} (Setoran: Rp " . number_format((float) $laporan->setoran_bersih, 0, ',', '.') . ")"
+                );
+            });
+
+            session()->flash('message', 'Laporan penutupan shift berhasil disetujui!');
+            $this->closeModal();
+        } catch (\Exception $e) {
+            session()->flash('error', $e->getMessage());
+        }
     }
 
     public function reject($id)
     {
-        $laporan = LaporanLapak::findOrFail($id);
-
-        if ($laporan->status !== 'pending') {
-            session()->flash('error', 'Laporan ini sudah diverifikasi sebelumnya.');
-            return;
-        }
-
         $this->validate([
             'catatan_management' => 'required|string|min:5',
         ], [
             'catatan_management.required' => 'Wajib mengisi alasan penolakan laporan.',
-            'catatan_management.min' => 'Alasan penolakan minimal 5 karakter.',
+            'catatan_management.min'      => 'Alasan penolakan minimal 5 karakter.',
         ]);
 
-        $laporan->update([
-            'status' => 'rejected',
-            'catatan_management' => $this->catatan_management,
-        ]);
+        try {
+            DB::transaction(function () use ($id) {
+                $laporan = LaporanLapak::with('lapak')
+                    ->where('id', $id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-        session()->flash('message', 'Laporan penutupan shift telah ditolak.');
-        $this->closeModal();
+                if ($laporan->status !== 'pending') {
+                    throw new \Exception('Laporan ini sudah diverifikasi sebelumnya.');
+                }
+
+                $laporan->update([
+                    'status'             => 'rejected',
+                    'catatan_management' => $this->catatan_management,
+                ]);
+
+                $namaLapak = $laporan->lapak->nama_lapak ?? "Lapak #{$laporan->lapak_id}";
+                $this->catatAudit(
+                    'Tolak Laporan Shift Lapak',
+                    "Menolak laporan {$namaLapak} tanggal {$laporan->tanggal} - Alasan: {$this->catatan_management}"
+                );
+            });
+
+            session()->flash('message', 'Laporan penutupan shift telah ditolak.');
+            $this->closeModal();
+        } catch (\Exception $e) {
+            session()->flash('error', $e->getMessage());
+        }
     }
 
     public function render()

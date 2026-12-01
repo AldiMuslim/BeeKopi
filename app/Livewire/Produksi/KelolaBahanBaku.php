@@ -52,66 +52,6 @@ class KelolaBahanBaku extends Component
     }
 
     /**
-     * Konversi nilai antar satuan untuk sinkronisasi HPP Resep
-     */
-    private function konversiNilaiStok($jumlah, $fromSatuan, $toSatuan): float
-    {
-        $from = strtolower(trim($fromSatuan ?? ''));
-        $to   = strtolower(trim($toSatuan ?? ''));
-
-        if ($from === $to || empty($from) || empty($to)) {
-            return (float) $jumlah;
-        }
-        if ($from === 'kg' && in_array($to, ['gram', 'gr', 'g'])) {
-            return (float) $jumlah * 1000;
-        }
-        if (in_array($from, ['gram', 'gr', 'g']) && $to === 'kg') {
-            return (float) $jumlah / 1000;
-        }
-        if (in_array($from, ['liter', 'l']) && $to === 'ml') {
-            return (float) $jumlah * 1000;
-        }
-        if ($from === 'ml' && in_array($to, ['liter', 'l'])) {
-            return (float) $jumlah / 1000;
-        }
-
-        return (float) $jumlah;
-    }
-
-    /**
-     * Sinkronisasi ulang nilai HPP pada semua produk yang menggunakan bahan baku ini
-     */
-    private function sinkronisasiHppProdukTerkait($bahanBakuId)
-    {
-        if (!Schema::hasColumn('produks', 'hpp')) {
-            return;
-        }
-
-        $produks = Produk::with('reseps.bahanBaku')
-            ->whereHas('reseps', fn($q) => $q->where('bahan_baku_id', $bahanBakuId))
-            ->get();
-
-        foreach ($produks as $produk) {
-            $totalHpp = 0;
-            foreach ($produk->reseps as $rsp) {
-                $bahan = $rsp->bahanBaku;
-                if (!$bahan) continue;
-
-                $hargaBahan  = (float) ($bahan->harga_satuan ?? 0);
-                $takaran     = (float) ($rsp->takaran_per_cup ?? $rsp->jumlah_takaran ?? 0);
-                $satuanResep = $rsp->satuan ?? $bahan->satuan;
-
-                if ($hargaBahan > 0 && $takaran > 0) {
-                    $takaranGudang = $this->konversiNilaiStok($takaran, $satuanResep, $bahan->satuan);
-                    $totalHpp += ($takaranGudang * $hargaBahan);
-                }
-            }
-
-            $produk->update(['hpp' => round($totalHpp)]);
-        }
-    }
-
-    /**
      * Helper pencatatan Audit Log yang mendukung kolom keterangan jika tersedia
      */
     private function catatAudit($judul, $rincian = null)
@@ -195,16 +135,13 @@ class KelolaBahanBaku extends Component
                 ]);
             }
 
-            // Sinkronisasi HPP Produk yang menggunakan bahan ini
-            $this->sinkronisasiHppProdukTerkait($bahan->id);
-
             $this->catatAudit(
                 $isEdit ? 'Update Master Bahan Gudang' : 'Tambah Bahan Baku Baru',
                 ($isEdit ? 'Memperbarui' : 'Menambahkan') . " master bahan baku: {$this->nama_bahan} (Harga: Rp " . number_format((float) $this->harga_satuan, 0, ',', '.') . "/{$this->satuan})"
             );
         });
 
-        session()->flash('message', $isEdit ? 'Master bahan baku & HPP resep berhasil diperbarui!' : 'Bahan baku baru berhasil ditambahkan!');
+        session()->flash('message', $isEdit ? 'Master bahan baku berhasil diperbarui!' : 'Bahan baku baru berhasil ditambahkan!');
         $this->showModalBahan = false;
     }
 
@@ -283,7 +220,6 @@ class KelolaBahanBaku extends Component
                     $bahan->increment('stok_sekarang', $jumlah);
                     if ((float) $bahan->harga_satuan !== $hargaBeli && $hargaBeli > 0) {
                         $bahan->update(['harga_satuan' => $hargaBeli]);
-                        $this->sinkronisasiHppProdukTerkait($bahan->id);
                     }
 
                     // 2. Simpan Log Belanja (+ In)

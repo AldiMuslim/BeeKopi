@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Sales;
 
+use App\Models\AuditLog;
+use App\Models\Lapak;
 use App\Models\LaporanLapak;
 use App\Models\Produk;
 use App\Models\StokLapak;
@@ -9,6 +11,7 @@ use App\Models\Transaksi;
 use App\Models\TransaksiDetail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Component;
 
 class KasirLapak extends Component
@@ -18,6 +21,7 @@ class KasirLapak extends Component
     public $bayar_tunai = null;
     public $bayar_qris = null;
     public $search = '';
+    public $kategoriFilter = '';
 
     public function mount()
     {
@@ -120,6 +124,22 @@ class KasirLapak extends Component
         return collect($this->cart)->sum('subtotal');
     }
 
+    private function catatAudit(string $judul, ?string $rincian = null): void
+    {
+        $hasKeterangan = Schema::hasColumn('audit_logs', 'keterangan');
+
+        $data = [
+            'user_id'   => Auth::id(),
+            'aktivitas' => ($rincian && !$hasKeterangan) ? "{$judul}: {$rincian}" : $judul,
+        ];
+
+        if ($rincian && $hasKeterangan) {
+            $data['keterangan'] = $rincian;
+        }
+
+        AuditLog::create($data);
+    }
+
     public function prosesTransaksi()
     {
         if (empty($this->cart)) {
@@ -149,51 +169,61 @@ class KasirLapak extends Component
         }
 
         $shiftInfo = $this->getTanggalShiftAktif();
+        $cartItems = $this->cart;
+        ksort($cartItems);
 
-        DB::beginTransaction();
         try {
-            foreach ($this->cart as $item) {
-                $stok = StokLapak::where('lapak_id', $lapakId)
-                    ->where('produk_id', $item['produk_id'])
-                    ->lockForUpdate()
-                    ->first();
+            DB::transaction(function () use ($lapakId, $totalHarga, $bayarTunai, $bayarQris, $shiftInfo, $cartItems) {
+                $lockedStoks = [];
+                $totalCup = 0;
 
-                if (!$stok || $stok->jumlah_stok < $item['jumlah']) {
-                    DB::rollBack();
-                    session()->flash('error', "Stok untuk {$item['nama_produk']} tidak mencukupi.");
-                    return;
+                foreach ($cartItems as $item) {
+                    $stok = StokLapak::where('lapak_id', $lapakId)
+                        ->where('produk_id', $item['produk_id'])
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (!$stok || $stok->jumlah_stok < $item['jumlah']) {
+                        throw new \Exception("Stok untuk {$item['nama_produk']} tidak mencukupi.");
+                    }
+
+                    $lockedStoks[$item['produk_id']] = $stok;
+                    $totalCup += (int) $item['jumlah'];
                 }
-            }
 
-            $transaksi = Transaksi::create([
-                'nomor_transaksi' => 'TRX-' . time() . '-' . rand(100, 999),
-                'lapak_id' => $lapakId,
-                'user_id' => Auth::id(),
-                'total_harga' => $totalHarga,
-                'metode_pembayaran' => $this->metode_pembayaran,
-                'bayar_tunai' => $bayarTunai,
-                'bayar_qris' => $bayarQris,
-                'status' => 'selesai',
-                'created_at' => $shiftInfo['created_at'],
-                'updated_at' => $shiftInfo['created_at'],
-            ]);
-
-            foreach ($this->cart as $item) {
-                TransaksiDetail::create([
-                    'transaksi_id' => $transaksi->id,
-                    'produk_id' => $item['produk_id'],
-                    'jumlah' => $item['jumlah'],
-                    'harga_satuan' => $item['harga_jual'],
-                    'subtotal' => $item['subtotal'],
-                    'created_at' => $shiftInfo['created_at'],
+                $nomorTransaksi = 'TRX-' . time() . '-' . rand(100, 999);
+                $transaksi = Transaksi::create([
+                    'nomor_transaksi'   => $nomorTransaksi,
+                    'lapak_id'          => $lapakId,
+                    'user_id'           => Auth::id(),
+                    'total_harga'       => $totalHarga,
+                    'metode_pembayaran' => $this->metode_pembayaran,
+                    'bayar_tunai'       => $bayarTunai,
+                    'bayar_qris'        => $bayarQris,
+                    'status'            => 'selesai',
+                    'created_at'        => $shiftInfo['created_at'],
+                    'updated_at'        => $shiftInfo['created_at'],
                 ]);
 
-                StokLapak::where('lapak_id', $lapakId)
-                    ->where('produk_id', $item['produk_id'])
-                    ->decrement('jumlah_stok', $item['jumlah']);
-            }
+                foreach ($cartItems as $item) {
+                    TransaksiDetail::create([
+                        'transaksi_id' => $transaksi->id,
+                        'produk_id'    => $item['produk_id'],
+                        'jumlah'       => $item['jumlah'],
+                        'harga_satuan' => $item['harga_jual'],
+                        'subtotal'     => $item['subtotal'],
+                        'created_at'   => $shiftInfo['created_at'],
+                    ]);
 
-            DB::commit();
+                    $lockedStoks[$item['produk_id']]->decrement('jumlah_stok', $item['jumlah']);
+                }
+
+                $namaLapak = Lapak::find($lapakId)->nama_lapak ?? "Lapak #{$lapakId}";
+                $this->catatAudit(
+                    'Transaksi Kasir POS Lapak',
+                    "{$namaLapak} - #{$nomorTransaksi} ({$totalCup} cup, " . strtoupper($this->metode_pembayaran) . ", Total: Rp " . number_format($totalHarga, 0, ',', '.') . ")"
+                );
+            });
 
             $this->cart = [];
             $this->bayar_tunai = null;
@@ -206,7 +236,6 @@ class KasirLapak extends Component
                 session()->flash('message', 'Transaksi berhasil dicatat dan stok terpotong!');
             }
         } catch (\Exception $e) {
-            DB::rollBack();
             session()->flash('error', 'Gagal memproses transaksi: ' . $e->getMessage());
         }
     }
@@ -230,8 +259,9 @@ class KasirLapak extends Component
         $stokLapaks = StokLapak::with('produk')
             ->where('lapak_id', $lapakId)
             ->whereHas('produk', function ($q) {
-                $q->where('nama_produk', 'like', '%' . $this->search . '%')
-                    ->where('status', 'aktif');
+                $q->where('status', 'aktif')
+                    ->when($this->search, fn($s) => $s->where('nama_produk', 'like', '%' . $this->search . '%'))
+                    ->when($this->kategoriFilter, fn($k) => $k->where('kategori', $this->kategoriFilter));
             })
             ->get();
 

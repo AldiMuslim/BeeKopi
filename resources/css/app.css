@@ -21,6 +21,56 @@
             color 0.15s ease;
     }
 
+    /* Nuansa Warm Espresso & Crimson Red sesuai Logo Bee Kopi (Mode Terang) */
+    html:not(.dark) body,
+    html:not(.dark) .bg-gray-50 {
+        background-color: #faf7f5 !important;
+    }
+
+    html:not(.dark) .bg-gray-100 {
+        background-color: #f3ece8 !important;
+    }
+
+    html:not(.dark) .border-gray-100 {
+        border-color: #ebe2dc !important;
+    }
+
+    /* Selaraskan Aksen Brand Utama di Seluruh Modul dengan Merah Bee Kopi (#c81010) */
+    .bg-amber-600 {
+        background-color: #c81010 !important;
+    }
+    .hover\:bg-amber-700:hover,
+    .bg-amber-700 {
+        background-color: #a60d0d !important;
+    }
+    .bg-amber-500 {
+        background-color: #dc2626 !important;
+    }
+    .text-amber-600 {
+        color: #c81010 !important;
+    }
+    .text-amber-700 {
+        color: #991b1b !important;
+    }
+    .border-amber-400,
+    .border-amber-500,
+    .hover\:border-amber-400:hover {
+        border-color: #dc2626 !important;
+    }
+    .focus\:ring-amber-500:focus {
+        --tw-ring-color: rgba(200, 16, 16, 0.45) !important;
+    }
+
+    html.dark .text-amber-600,
+    html.dark .text-amber-400 {
+        color: #f87171 !important;
+    }
+
+    /* Angka sejajar rapi untuk nominal Rp & stok */
+    .tabular-nums {
+        font-variant-numeric: tabular-nums;
+    }
+
     /* Override otomatis latar belakang utama & kartu pada Mode Gelap */
     html.dark body,
     html.dark .bg-gray-50 {

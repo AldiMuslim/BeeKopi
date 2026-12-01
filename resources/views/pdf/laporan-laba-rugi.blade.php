@@ -41,7 +41,7 @@
             <td class="text-right">Rp {{ number_format($omzetQris, 0, ',', '.') }}</td>
         </tr>
         <tr>
-            <td>Pengeluaran Belanja Bahan Baku (HPP)</td>
+            <td>Pengeluaran Belanja Bahan Baku</td>
             <td class="text-right font-bold" style="color: #dc2626;">Rp {{ number_format($totalBiayaBahan, 0, ',', '.') }}</td>
         </tr>
         <tr>

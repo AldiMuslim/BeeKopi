@@ -143,6 +143,12 @@
                                 class="px-2.5 py-1 bg-rose-50 text-rose-700 font-extrabold rounded-lg text-xs border border-rose-200">
                                 Rusak/Tumpah: {{ $this->stokRusakTotal }} Cup
                             </span>
+                            @if ($this->minumGratisTotalCup > 0)
+                                <span
+                                    class="px-2.5 py-1 bg-blue-50 text-blue-700 font-extrabold rounded-lg text-xs border border-blue-200">
+                                    Minum Gratis: {{ $this->minumGratisTotalCup }} Cup
+                                </span>
+                            @endif
 
                             <!-- Discrepancy Badge -->
                             @if ($this->selisihCup === 0)
@@ -214,11 +220,21 @@
                     </div>
 
                     <div>
-                        <label class="block font-medium text-gray-700 mb-1 text-xs">Keterangan Cup Rusak / Tumpah
-                            (Opsional)</label>
+                        <label class="block font-medium text-gray-700 mb-1 text-xs">
+                            Keterangan Cup Rusak / Tumpah
+                            @if ($this->stokRusakTotal > 0)
+                                <span class="text-rose-500 font-bold">(Wajib Diisi) *</span>
+                            @else
+                                (Opsional)
+                            @endif
+                        </label>
                         <input type="text" wire:model="alasan_stok_rusak"
-                            placeholder="Contoh: 1 cup Matcha pecah saat peracikan" @disabled($isLocked)
+                            placeholder="Contoh: 2 cup rusak di jalan saat pengantaran dari produksi / 1 cup tumpah"
+                            @disabled($isLocked)
                             class="w-full px-3 py-2 border rounded-lg text-xs focus:ring-2 focus:ring-amber-500 bg-white disabled:bg-gray-100 disabled:text-gray-400">
+                        @error('alasan_stok_rusak')
+                            <span class="text-rose-500 text-[11px] block mt-1 font-semibold">{{ $message }}</span>
+                        @enderror
                     </div>
                 </div>
 
@@ -228,43 +244,15 @@
                         3. Pengeluaran Operasional Lapak
                     </h2>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                        <div
-                            class="p-3 bg-amber-50/60 border border-amber-200/60 rounded-lg flex justify-between items-center">
-                            <div>
-                                <span class="text-amber-800 font-bold block">Uang Makan Staff</span>
-                                <span class="text-[10px] text-amber-600 italic">Ditentukan Management</span>
-                            </div>
-                            <span class="font-black text-amber-700 text-sm">
-                                Rp {{ number_format($uang_makan, 0, ',', '.') }}
-                            </span>
+                    <div
+                        class="p-3 bg-amber-50/60 border border-amber-200/60 rounded-lg flex justify-between items-center text-xs">
+                        <div>
+                            <span class="text-amber-800 font-bold block">Uang Makan Staff</span>
+                            <span class="text-[10px] text-amber-600 italic">Ditentukan Management</span>
                         </div>
-
-                        <div class="p-3 bg-amber-50/60 border border-amber-200/60 rounded-lg space-y-2">
-                            <div class="flex justify-between items-center">
-                                <div>
-                                    <span class="text-amber-800 font-bold block">Jatah Minum Staff (1 Cup)</span>
-                                    <span class="text-[10px] text-amber-600 italic">Pilih Varian Diminum</span>
-                                </div>
-                                <span class="font-black text-amber-700 text-sm">
-                                    Rp {{ number_format($nominal_jatah_minum, 0, ',', '.') }}
-                                </span>
-                            </div>
-
-                            <select wire:model.live="jatah_minum_produk_id" @disabled($isLocked)
-                                class="w-full px-2.5 py-1.5 border border-amber-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-amber-500 disabled:bg-gray-100">
-                                <option value="">-- Pilih Varian Minuman Staff --</option>
-                                @foreach ($stokLapaks as $stok)
-                                    <option value="{{ $stok->produk_id }}">
-                                        {{ $stok->produk->nama_produk ?? 'Produk' }} (Rp
-                                        {{ number_format($stok->produk->harga_jual ?? 0, 0, ',', '.') }})
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('jatah_minum_produk_id')
-                                <span class="text-rose-500 text-[10px] block">{{ $message }}</span>
-                            @enderror
-                        </div>
+                        <span class="font-black text-amber-700 text-sm">
+                            Rp {{ number_format($uang_makan, 0, ',', '.') }}
+                        </span>
                     </div>
 
                     <div class="space-y-3 pt-2">
@@ -346,11 +334,128 @@
                     </div>
                 </div>
 
-                <!-- Section 4: Ringkasan Setoran Tunai Bersih -->
+                <!-- Section 4: Minum Gratis (Staff & Tamu) - Potong Stok Saja -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 space-y-4">
+                    <div
+                        class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-2">
+                        <div>
+                            <h2 class="font-bold text-xs uppercase tracking-wider text-blue-700 dark:text-blue-400">
+                                4. Minum Gratis (Staff &amp; Tamu)
+                            </h2>
+                            <p class="text-[11px] text-gray-500">
+                                Isi jumlah orang terlebih dahulu, lalu lengkapi nama, alasan, dan minuman per orang.
+                                <b class="text-blue-700 dark:text-blue-400">Hanya memotong stok lapak, tidak memotong setoran bersih.</b>
+                            </p>
+                        </div>
+                        <span
+                            class="px-2.5 py-1 bg-blue-50 text-blue-700 font-black rounded-lg text-xs border border-blue-200 shrink-0">
+                            Total: {{ $this->minumGratisTotalCup }} Cup
+                        </span>
+                    </div>
+
+                    <!-- Step 1: Input Jumlah Orang -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs bg-blue-50/50 p-3.5 rounded-xl border border-blue-100">
+                        <div class="space-y-0.5">
+                            <label class="block font-bold text-gray-800">Berapa Orang yang Minum Gratis / Datang?</label>
+                            <span class="text-[11px] text-gray-500 block">Isi <b>0</b> jika tidak ada, atau masukkan jumlah orang untuk mengisi detailnya.</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <input type="number" min="0" max="50" wire:model.live="minum_gratis_orang"
+                                @disabled($isLocked) onfocus="this.select()" placeholder="0"
+                                class="w-24 px-3 py-2 border border-blue-200 rounded-lg text-sm font-black text-center text-blue-700 focus:ring-2 focus:ring-blue-500 bg-white disabled:bg-gray-100 disabled:text-gray-400">
+                            <span class="text-xs font-semibold text-gray-600">Orang</span>
+                        </div>
+                    </div>
+                    @error('minum_gratis_orang')
+                        <span class="text-rose-500 text-[11px] block font-semibold">{{ $message }}</span>
+                    @enderror
+
+                    <!-- Step 2: Detail Per Orang (Nama, Alasan, Minum Apa, Jumlah Cup) -->
+                    @if (count($minum_gratis_items) > 0)
+                        <div class="space-y-3">
+                            @foreach ($minum_gratis_items as $index => $item)
+                                <div wire:key="minum-gratis-{{ $index }}"
+                                    class="p-3.5 bg-gray-50/70 border border-gray-200 rounded-xl space-y-3 text-xs">
+                                    <div class="flex items-center justify-between border-b border-gray-200/70 pb-2">
+                                        <span class="px-2.5 py-0.5 bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 font-bold rounded-md text-[11px]">
+                                            Orang #{{ $index + 1 }}
+                                        </span>
+                                        @if (!$isLocked)
+                                            <button type="button" wire:click="hapusBarisMinumGratis({{ $index }})"
+                                                class="px-2 py-0.5 text-rose-600 hover:bg-rose-50 rounded font-bold text-[11px] transition">
+                                                Hapus
+                                            </button>
+                                        @endif
+                                    </div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-gray-700 mb-1">
+                                                Nama <span class="text-rose-500">*</span>
+                                            </label>
+                                            <input type="text" wire:model="minum_gratis_items.{{ $index }}.nama"
+                                                @disabled($isLocked) placeholder="Misal: Budi"
+                                                class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 bg-white disabled:bg-gray-100 disabled:text-gray-400">
+                                            @error("minum_gratis_items.{$index}.nama")
+                                                <span class="text-rose-500 text-[10px] block mt-1 font-semibold">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-gray-700 mb-1">
+                                                Alasan / Status <span class="text-rose-500">*</span>
+                                            </label>
+                                            <input type="text" wire:model="minum_gratis_items.{{ $index }}.alasan"
+                                                @disabled($isLocked) placeholder="Misal: Brand Ambassador / Staff / Teman"
+                                                class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 bg-white disabled:bg-gray-100 disabled:text-gray-400">
+                                            @error("minum_gratis_items.{$index}.alasan")
+                                                <span class="text-rose-500 text-[10px] block mt-1 font-semibold">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-gray-700 mb-1">
+                                                Minum Apa <span class="text-rose-500">*</span>
+                                            </label>
+                                            <select wire:model="minum_gratis_items.{{ $index }}.produk_id"
+                                                @disabled($isLocked)
+                                                class="w-full pl-3.5 pr-9 py-2 border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 bg-white disabled:bg-gray-100 disabled:text-gray-400">
+                                                <option value="">-- Pilih Menu --</option>
+                                                @foreach ($stokLapaks as $stok)
+                                                    <option value="{{ $stok->produk_id }}">
+                                                        {{ $stok->produk->nama_produk ?? 'Produk' }} (Sisa: {{ $stok->jumlah_stok }} cup)
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                            @error("minum_gratis_items.{$index}.produk_id")
+                                                <span class="text-rose-500 text-[10px] block mt-1 font-semibold">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-gray-700 mb-1">
+                                                Jumlah Cup <span class="text-rose-500">*</span>
+                                            </label>
+                                            <input type="number" min="1" max="50"
+                                                wire:model.live="minum_gratis_items.{{ $index }}.jumlah_cup"
+                                                @disabled($isLocked) onfocus="this.select()"
+                                                class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-blue-500 bg-white disabled:bg-gray-100 disabled:text-gray-400">
+                                            @error("minum_gratis_items.{$index}.jumlah_cup")
+                                                <span class="text-rose-500 text-[10px] block mt-1 font-semibold">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
+                <!-- Section 5: Ringkasan Setoran Tunai Bersih -->
                 <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 space-y-3">
                     <h2
                         class="font-bold text-xs uppercase tracking-wider text-amber-600 border-b border-gray-100 pb-2">
-                        4. Ringkasan Setoran Tunai Bersih
+                        5. Ringkasan Setoran Tunai Bersih
                     </h2>
 
                     <div
@@ -358,8 +463,8 @@
                         <div>
                             <span class="font-bold text-amber-900 block text-sm">Total Uang Setoran Tunai
                                 Bersih:</span>
-                            <span class="text-[11px] text-amber-700">Omzet Tunai dikurangi Uang Makan, Jatah Minum &
-                                Pengeluaran Lain</span>
+                            <span class="text-[11px] text-amber-700">Omzet Tunai dikurangi Uang Makan &amp;
+                                Pengeluaran Lain (Minum Gratis tidak memotong setoran)</span>
                         </div>
                         <span class="text-xl font-extrabold text-amber-700">
                             Rp {{ number_format($this->setoranBersih, 0, ',', '.') }}
@@ -369,14 +474,15 @@
 
                 <!-- Submit Button -->
                 @if (!$isLocked)
-                    <button type="submit"
-                        wire:confirm="Yakin ingin mengirim laporan penutupan shift ini? Setelah dikirim data akan dikunci."
-                        class="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shadow-md transition text-xs flex items-center justify-center gap-2">
+                    <button type="submit" wire:loading.attr="disabled"
+                        wire:confirm="Yakin ingin mengirim laporan penutupan shift ini? Setelah dikirim data akan dikunci dan stok rusak/minum gratis akan dipotong."
+                        class="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shadow-md transition text-xs flex items-center justify-center gap-2 disabled:opacity-50">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M5 13l4 4L19 7" />
                         </svg>
-                        Kirim Laporan Penutupan Shift
+                        <span wire:loading.remove wire:target="kirimLaporan">Kirim Laporan Penutupan Shift</span>
+                        <span wire:loading wire:target="kirimLaporan">Menyimpan &amp; Memotong Stok...</span>
                     </button>
                 @else
                     <button type="button" disabled

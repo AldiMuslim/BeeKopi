@@ -135,8 +135,7 @@
                     <div>
                         <h2 class="font-bold text-xs uppercase text-gray-800">Daftar Varian Produk & Komposisi Resep
                         </h2>
-                        <p class="text-[11px] text-gray-400">Master formulasi takaran per 1 cup serta estimasi HPP
-                            produk.</p>
+                        <p class="text-[11px] text-gray-400">Master formulasi takaran per 1 cup produk.</p>
                     </div>
                     <div class="w-full sm:w-64">
                         <input type="text" wire:model.live.debounce.300ms="searchVarian"
@@ -153,7 +152,6 @@
                                 <th class="py-3 px-4">Nama Varian</th>
                                 <th class="py-3 px-4">Kategori</th>
                                 <th class="py-3 px-4">Stok Ready</th>
-                                <th class="py-3 px-4">Estimasi HPP</th>
                                 <th class="py-3 px-4">Harga Jual</th>
                                 <th class="py-3 px-4">Komposisi Resep (per 1 Cup)</th>
                                 <th class="py-3 px-4 text-center">Aksi</th>
@@ -176,9 +174,6 @@
                                             class="inline-block px-2.5 py-1 bg-emerald-50 text-emerald-700 font-extrabold rounded-lg border border-emerald-200">
                                             {{ number_format($p->stok_pusat ?? 0, 0, ',', '.') }} cup
                                         </span>
-                                    </td>
-                                    <td class="py-3.5 px-4 font-semibold text-gray-600 whitespace-nowrap">
-                                        Rp {{ number_format($p->hpp ?? 0, 0, ',', '.') }}
                                     </td>
                                     <td class="py-3.5 px-4 font-extrabold text-amber-600 whitespace-nowrap">
                                         Rp {{ number_format($p->harga_jual ?? ($p->harga ?? 0), 0, ',', '.') }}
@@ -273,11 +268,6 @@
 
             <!-- MODAL FORM VARIAN & RESEP DINAMIS -->
             @if ($showModalVarian)
-                @php
-                    $estimasiHppModal = $this->estimasiHppModal;
-                    $hargaJualModal = (float) $harga_jual;
-                    $marginModal = $hargaJualModal - $estimasiHppModal;
-                @endphp
                 <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
                     <div
                         class="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-150">
@@ -322,23 +312,6 @@
                                     <span
                                         class="text-rose-500 text-[11px] block mt-0.5 font-semibold">{{ $message }}</span>
                                 @enderror
-                            </div>
-                            <div
-                                class="sm:col-span-2 flex items-center justify-between p-2.5 bg-amber-50/70 border border-amber-200 rounded-xl mt-auto">
-                                <div>
-                                    <span class="text-[10px] font-bold text-gray-500 uppercase block">Estimasi HPP /
-                                        Cup</span>
-                                    <span class="font-black text-amber-800 text-sm">Rp
-                                        {{ number_format($estimasiHppModal, 0, ',', '.') }}</span>
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-[10px] font-bold text-gray-500 uppercase block">Estimasi
-                                        Margin</span>
-                                    <span
-                                        class="font-black {{ $marginModal >= 0 ? 'text-emerald-600' : 'text-rose-600' }} text-sm">
-                                        Rp {{ number_format($marginModal, 0, ',', '.') }}
-                                    </span>
-                                </div>
                             </div>
                         </div>
 

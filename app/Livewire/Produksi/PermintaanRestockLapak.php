@@ -132,7 +132,7 @@ class PermintaanRestockLapak extends Component
                     $updateData['catatan_gudang'] = $this->catatan_gudang ?: null;
                 }
 
-        
+                $distribusi->update($updateData);
 
                 $namaLapak = $distribusi->lapak->nama_lapak ?? 'Lapak';
                 $infoCatatan = $this->catatan_gudang ? " (Catatan Gudang: {$this->catatan_gudang})" : '';

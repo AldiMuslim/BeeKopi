@@ -157,8 +157,10 @@
                     $terjualSistem = (int) $selectedLaporan->total_terjual_sistem;
                     $sisaFisik = (int) $selectedLaporan->sisa_stok_fisik;
                     $stokRusak = (int) $selectedLaporan->stok_rusak_cup;
+                    $minumGratisItems = json_decode($selectedLaporan->minum_gratis_items ?? '[]', true) ?: [];
+                    $minumGratis = !empty($minumGratisItems) ? (int) $selectedLaporan->jatah_minum_cup : 0;
 
-                    $stokSeharusnyaSisa = $stokAwal - $terjualSistem - $stokRusak;
+                    $stokSeharusnyaSisa = $stokAwal - $terjualSistem - $stokRusak - $minumGratis;
                     $selisihUnaccounted = $sisaFisik - $stokSeharusnyaSisa;
                 @endphp
 
@@ -199,7 +201,7 @@
                             <div class="p-3.5 bg-gray-50 rounded-xl border border-gray-100 space-y-2">
                                 <span class="font-bold text-gray-800 block text-xs">Rekonsiliasi Fisik Cup:</span>
                                 
-                                <div class="grid grid-cols-4 gap-2 text-center">
+                                <div class="grid {{ $minumGratis > 0 ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-4' }} gap-2 text-center">
                                     <div class="bg-white p-2 rounded-lg border">
                                         <span class="text-gray-400 block text-[10px]">Terjual Sistem</span>
                                         <span class="font-bold text-amber-600">{{ $terjualSistem }} Cup</span>
@@ -212,6 +214,12 @@
                                         <span class="text-gray-400 block text-[10px]">Cup Rusak/Afkir</span>
                                         <span class="font-bold text-rose-600">{{ $stokRusak }} Cup</span>
                                     </div>
+                                    @if ($minumGratis > 0)
+                                        <div class="bg-white p-2 rounded-lg border">
+                                            <span class="text-gray-400 block text-[10px]">Minum Gratis</span>
+                                            <span class="font-bold text-blue-600">{{ $minumGratis }} Cup</span>
+                                        </div>
+                                    @endif
                                     <div class="bg-white p-2 rounded-lg border">
                                         <span class="text-gray-400 block text-[10px]">Stok Awal</span>
                                         <span class="font-bold text-gray-700">{{ $stokAwal }} Cup</span>
@@ -241,6 +249,43 @@
                                     </p>
                                 @endif
                             </div>
+
+                            <!-- Audit Minum Gratis (Staff & Tamu - Potong Stok Saja) -->
+                            @if ($minumGratis > 0)
+                                <div class="p-3.5 bg-blue-50/70 rounded-xl border border-blue-200 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-bold text-blue-800 text-xs">Minum Gratis (Staff &amp; Tamu)</span>
+                                        <span class="px-2 py-0.5 bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 font-bold rounded text-[10px]">
+                                            Potong Stok Saja &bull; {{ $minumGratis }} Cup ({{ $selectedLaporan->minum_gratis_orang ?? 0 }} Orang)
+                                        </span>
+                                    </div>
+                                    <p class="text-[11px] text-gray-700">
+                                        <b>Penerima / Tamu:</b> {{ $selectedLaporan->minum_gratis_penerima ?: '-' }}
+                                    </p>
+                                    <div class="border border-blue-200/70 rounded-lg overflow-hidden">
+                                        <table class="w-full text-left bg-white">
+                                            <thead class="bg-gray-100 text-gray-600 font-semibold text-[10px]">
+                                                <tr>
+                                                    <th class="p-1.5">Nama</th>
+                                                    <th class="p-1.5">Alasan / Status</th>
+                                                    <th class="p-1.5">Minuman</th>
+                                                    <th class="p-1.5 text-right">Cup</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-gray-100">
+                                                @foreach ($minumGratisItems as $mg)
+                                                    <tr>
+                                                        <td class="p-1.5 font-semibold text-gray-800">{{ $mg['nama'] ?? '-' }}</td>
+                                                        <td class="p-1.5 text-gray-600">{{ $mg['alasan'] ?? '-' }}</td>
+                                                        <td class="p-1.5">{{ $mg['nama_produk'] ?? '-' }}</td>
+                                                        <td class="p-1.5 text-right font-bold text-blue-700">{{ $mg['jumlah_cup'] ?? 0 }} Cup</td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            @endif
 
                             <!-- Pengeluaran Operasional Shift -->
                             <div class="p-3.5 bg-gray-50 rounded-xl border border-gray-100 space-y-2">

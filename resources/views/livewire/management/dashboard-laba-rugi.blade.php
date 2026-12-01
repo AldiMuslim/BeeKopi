@@ -81,7 +81,7 @@
                     </div>
                 </div>
 
-                <!-- 2. Card Belanja Bahan Baku (HPP / Restok Gudang) -->
+                <!-- 2. Card Belanja Bahan Baku (Restok Gudang) -->
                 <div wire:click="openModal('bahan')"
                     class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:border-rose-400 hover:shadow-md transition cursor-pointer space-y-2 group">
                     <div class="flex justify-between items-center">

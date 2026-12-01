@@ -31,7 +31,6 @@ class RacikKopi extends Component
     public $nama_produk = '';
     public $kategori = 'Kopi';
     public $harga_jual = '';
-    public $hpp = 0;
 
     public $komposisi = [];
 
@@ -151,29 +150,6 @@ class RacikKopi extends Component
         return ($jumlah == floor($jumlah) ? number_format($jumlah, 0, ',', '.') : number_format($jumlah, 2, ',', '.')) . ' ' . $satuan;
     }
 
-    /**
-     * Hitung estimasi HPP secara langsung di dalam Modal saat menyusun resep
-     */
-    public function getEstimasiHppModalProperty(): float
-    {
-        $total = 0;
-        foreach ($this->komposisi as $item) {
-            if (empty($item['bahan_baku_id']) || (float) ($item['takaran_per_cup'] ?? 0) <= 0) {
-                continue;
-            }
-            $bahan = BahanBaku::find($item['bahan_baku_id']);
-            if ($bahan && (float) $bahan->harga_satuan > 0) {
-                $takaranSatuanBahan = $this->konversiNilaiStok(
-                    (float) $item['takaran_per_cup'],
-                    $item['satuan'] ?? 'gram',
-                    $bahan->satuan
-                );
-                $total += ($takaranSatuanBahan * (float) $bahan->harga_satuan);
-            }
-        }
-        return round($total);
-    }
-
     public function pilihUntukRacik($produkId)
     {
         $this->produk_id = $produkId;
@@ -250,7 +226,7 @@ class RacikKopi extends Component
 
     public function openModalTambah()
     {
-        $this->reset(['nama_produk', 'kategori', 'harga_jual', 'hpp', 'selected_produk_id']);
+        $this->reset(['nama_produk', 'kategori', 'harga_jual', 'selected_produk_id']);
         $this->resetValidation();
         $this->isEditMode = false;
         $this->kategori = 'Kopi';
@@ -266,7 +242,6 @@ class RacikKopi extends Component
         $this->nama_produk = $produk->nama_produk;
         $this->kategori = $produk->kategori ?? 'Kopi';
         $this->harga_jual = $produk->harga_jual ?? $produk->harga ?? 0;
-        $this->hpp = $produk->hpp ?? 0;
 
         $this->komposisi = [];
         foreach ($produk->reseps as $resep) {
@@ -311,27 +286,10 @@ class RacikKopi extends Component
         ]);
 
         DB::transaction(function () {
-            // Kalkulasi HPP otomatis dari harga satuan bahan baku
-            $calculatedHpp = 0;
-            foreach ($this->komposisi as $item) {
-                $bahan = BahanBaku::find($item['bahan_baku_id']);
-                if ($bahan && (float) $bahan->harga_satuan > 0) {
-                    $takaranDalamSatuanBahan = $this->konversiNilaiStok(
-                        (float) $item['takaran_per_cup'],
-                        $item['satuan'],
-                        $bahan->satuan
-                    );
-                    $calculatedHpp += ($takaranDalamSatuanBahan * (float) $bahan->harga_satuan);
-                }
-            }
-
-            $calculatedHpp = round($calculatedHpp);
-
             $dataProduk = [
                 'nama_produk' => $this->nama_produk,
                 'kategori'    => $this->kategori,
                 'harga_jual'  => $this->harga_jual,
-                'hpp'         => $calculatedHpp,
                 'status'      => 'aktif',
             ];
 
@@ -361,7 +319,7 @@ class RacikKopi extends Component
 
             $this->catatAudit(
                 $this->isEditMode ? 'Update Resep Varian' : 'Tambah Varian & Resep Baru',
-                ($this->isEditMode ? 'Memperbarui' : 'Menambahkan') . " resep varian: {$produk->nama_produk} (Estimasi HPP: Rp " . number_format($calculatedHpp, 0, ',', '.') . ")"
+                ($this->isEditMode ? 'Memperbarui' : 'Menambahkan') . " resep varian: {$produk->nama_produk}"
             );
         });
 

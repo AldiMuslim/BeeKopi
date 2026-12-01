@@ -2,12 +2,15 @@
 
 namespace App\Livewire\Management;
 
+use App\Models\AuditLog;
 use App\Models\DistribusiStok;
 use App\Models\DistribusiStokDetail;
 use App\Models\Lapak;
 use App\Models\Produk;
+use App\Models\StokLapak;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -74,6 +77,22 @@ class AlokasiStok extends Component
         $this->selectedDistribusi = null;
     }
 
+    private function catatAudit(string $judul, ?string $rincian = null): void
+    {
+        $hasKeterangan = Schema::hasColumn('audit_logs', 'keterangan');
+
+        $data = [
+            'user_id'   => Auth::id(),
+            'aktivitas' => ($rincian && !$hasKeterangan) ? "{$judul}: {$rincian}" : $judul,
+        ];
+
+        if ($rincian && $hasKeterangan) {
+            $data['keterangan'] = $rincian;
+        }
+
+        AuditLog::create($data);
+    }
+
     public function kirimStok()
     {
         $this->validate([
@@ -93,12 +112,15 @@ class AlokasiStok extends Component
 
         try {
             DB::transaction(function () use ($itemsDikirim) {
-                // Check Lock Database stok_pusat
+                $totalCup = 0;
+                ksort($itemsDikirim);
+
                 foreach ($itemsDikirim as $produkId => $qty) {
                     $produk = Produk::where('id', $produkId)->lockForUpdate()->firstOrFail();
-                    if ($produk->stok_pusat < $qty) {
+                    if ($produk->stok_pusat < (int) $qty) {
                         throw new \Exception("Stok Gudang Pusat untuk {$produk->nama_produk} tidak mencukupi! (Sisa Stok: {$produk->stok_pusat} cup)");
                     }
+                    $totalCup += (int) $qty;
                 }
 
                 $kodeDistribusi = 'DST-' . now()->format('YmdHis') . '-' . rand(100, 999);
@@ -115,14 +137,18 @@ class AlokasiStok extends Component
                     DistribusiStokDetail::create([
                         'distribusi_stok_id' => $distribusi->id,
                         'produk_id'          => $produkId,
-                        'jumlah_cup'         => $qty,
+                        'jumlah_cup'         => (int) $qty,
                     ]);
-
-                    Produk::where('id', $produkId)->decrement('stok_pusat', $qty);
                 }
+
+                $namaLapak = Lapak::find($this->lapak_id)->nama_lapak ?? "Lapak #{$this->lapak_id}";
+                $this->catatAudit(
+                    'Alokasi Pengiriman Stok',
+                    "Menerbitkan tiket #{$kodeDistribusi} ({$totalCup} cup) untuk {$namaLapak} (Menunggu dispatch Gudang)"
+                );
             });
 
-            session()->flash('message', 'Alokasi pengiriman stok berhasil diterbitkan ke armada lapak!');
+            session()->flash('message', 'Tiket alokasi pengiriman stok berhasil diterbitkan! Menunggu konfirmasi dispatch dari Gudang Produksi.');
             $this->reset(['lapak_id', 'catatan', 'search_produk']);
             $this->initJumlahCup();
         } catch (\Exception $e) {
@@ -134,23 +160,30 @@ class AlokasiStok extends Component
     {
         try {
             DB::transaction(function () use ($id) {
-                $distribusi = DistribusiStok::with('details')
+                $distribusi = DistribusiStok::with('lapak')
                     ->where('id', $id)
-                    ->where('status', 'pending')
+                    ->lockForUpdate()
                     ->firstOrFail();
 
-                foreach ($distribusi->details as $detail) {
-                    Produk::where('id', $detail->produk_id)->increment('stok_pusat', $detail->jumlah_cup);
+                if ($distribusi->status !== 'pending') {
+                    throw new \Exception("Tiket #{$distribusi->kode_distribusi} sudah diproses gudang dan tidak dapat dibatalkan.");
                 }
 
+                $kode = $distribusi->kode_distribusi;
+                $namaLapak = $distribusi->lapak->nama_lapak ?? "Lapak #{$distribusi->lapak_id}";
                 $distribusi->delete();
+
+                $this->catatAudit(
+                    'Batal Alokasi Pengiriman Stok',
+                    "Membatalkan tiket pengiriman #{$kode} untuk {$namaLapak}"
+                );
             });
 
             if ($this->selectedDistribusi && $this->selectedDistribusi->id == $id) {
                 $this->tutupDetail();
             }
 
-            session()->flash('message', 'Pengiriman stok berhasil dibatalkan dan stok dikembalikan ke Gudang Pusat.');
+            session()->flash('message', 'Tiket alokasi pengiriman stok berhasil dibatalkan.');
         } catch (\Exception $e) {
             session()->flash('error', 'Gagal membatalkan pengiriman: ' . $e->getMessage());
         }
@@ -160,26 +193,36 @@ class AlokasiStok extends Component
     {
         try {
             DB::transaction(function () use ($id) {
-                $distribusi = DistribusiStok::with('details')
+                $distribusi = DistribusiStok::with('lapak')
                     ->where('id', $id)
-                    ->where('status', 'ditolak')
+                    ->lockForUpdate()
                     ->firstOrFail();
 
-                foreach ($distribusi->details as $detail) {
-                    Produk::where('id', $detail->produk_id)->increment('stok_pusat', $detail->jumlah_cup);
+                if ($distribusi->status !== 'ditolak') {
+                    throw new \Exception('Hanya pengiriman berstatus ditolak yang dapat dikonfirmasi retunrnya.');
                 }
 
+                if (str_contains((string) $distribusi->catatan, '[Retur Diterima Gudang]')) {
+                    throw new \Exception('Retur pengiriman ini sudah dikonfirmasi sebelumnya.');
+                }
+
+                $catatanBaru = trim(($distribusi->catatan ? $distribusi->catatan . ' ' : '') . '[Retur Diterima Gudang]');
                 $distribusi->update([
-                    'status'  => 'retur_selesai',
-                    'catatan' => $distribusi->catatan . ' (Stok ditolak telah diretur kembali ke Gudang Pusat)',
+                    'catatan' => $catatanBaru,
                 ]);
+
+                $namaLapak = $distribusi->lapak->nama_lapak ?? "Lapak #{$distribusi->lapak_id}";
+                $this->catatAudit(
+                    'Konfirmasi Retur Distribusi Ditolak',
+                    "Mengonfirmasi penerimaan retur tiket #{$distribusi->kode_distribusi} dari {$namaLapak}"
+                );
             });
 
             if ($this->selectedDistribusi && $this->selectedDistribusi->id == $id) {
                 $this->bukaDetail($id);
             }
 
-            session()->flash('message', 'Stok yang ditolak Sales berhasil dikembalikan (restok) ke Gudang Pusat!');
+            session()->flash('message', 'Catatan retur pengiriman ditolak berhasil dikonfirmasi (stok pusat sudah otomatis dikembalikan saat penolakan Sales).');
         } catch (\Exception $e) {
             session()->flash('error', 'Gagal memproses retur stok: ' . $e->getMessage());
         }
@@ -187,24 +230,31 @@ class AlokasiStok extends Component
 
     public function render()
     {
-        // Live Filter Produk Form
+        // Live Filter Produk Form (Grouped Closure Search)
         $produks = Produk::where('status', 'aktif')
             ->when($this->search_produk, function ($q) {
-                $q->where('nama_produk', 'like', '%' . $this->search_produk . '%')
-                    ->orWhere('kategori', 'like', '%' . $this->search_produk . '%');
+                $q->where(function ($sub) {
+                    $sub->where('nama_produk', 'like', '%' . $this->search_produk . '%')
+                        ->orWhere('kategori', 'like', '%' . $this->search_produk . '%');
+                });
             })
             ->get();
 
+        // Sisa stok di lapak tujuan yang sedang dipilih
+        $stokLapakMap = $this->lapak_id
+            ? StokLapak::where('lapak_id', $this->lapak_id)->pluck('jumlah_stok', 'produk_id')->toArray()
+            : [];
+
         // Counter Badges Status
-        $countTransit  = DistribusiStok::where('status', 'pending')->count();
+        $countTransit  = DistribusiStok::whereIn('status', ['pending', 'dalam_transit'])->count();
         $countDiterima = DistribusiStok::where('status', 'diterima')->count();
-        $countDitolak  = DistribusiStok::whereIn('status', ['ditolak', 'retur_selesai'])->count();
+        $countDitolak  = DistribusiStok::where('status', 'ditolak')->count();
 
         // Query Histori Pengiriman
         $distribusis = DistribusiStok::with(['lapak', 'pengirim', 'penerima', 'details.produk'])
             ->when($this->filter_status, function ($q) {
-                if ($this->filter_status === 'ditolak') {
-                    $q->whereIn('status', ['ditolak', 'retur_selesai']);
+                if ($this->filter_status === 'pending') {
+                    $q->whereIn('status', ['pending', 'dalam_transit']);
                 } else {
                     $q->where('status', $this->filter_status);
                 }
@@ -217,6 +267,7 @@ class AlokasiStok extends Component
         return view('livewire.management.alokasi-stok', [
             'lapaks'        => Lapak::all(),
             'produks'       => $produks,
+            'stokLapakMap'  => $stokLapakMap,
             'distribusis'   => $distribusis,
             'countTransit'  => $countTransit,
             'countDiterima' => $countDiterima,

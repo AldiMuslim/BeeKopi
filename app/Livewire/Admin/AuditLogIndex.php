@@ -84,7 +84,7 @@ class AuditLogIndex extends Component
         $modul = 'Sistem Umum';
         $modulColor = 'bg-gray-100 text-gray-700 border-gray-200';
 
-        if (str_contains($gabunganTeks, 'racik') || str_contains($gabunganTeks, 'resep') || str_contains($gabunganTeks, 'varian') || str_contains($gabunganTeks, 'hpp')) {
+        if (str_contains($gabunganTeks, 'racik') || str_contains($gabunganTeks, 'resep') || str_contains($gabunganTeks, 'varian')) {
             $modul = 'Produksi & Resep';
             $modulColor = 'bg-amber-50 text-amber-800 border-amber-200';
         } elseif (str_contains($gabunganTeks, 'bahan baku') || str_contains($gabunganTeks, 'belanja') || str_contains($gabunganTeks, 'stok gudang')) {

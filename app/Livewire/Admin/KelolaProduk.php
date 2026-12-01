@@ -4,8 +4,11 @@ namespace App\Livewire\Admin;
 
 use App\Models\AuditLog;
 use App\Models\BahanBaku;
+use App\Models\DistribusiStokDetail;
 use App\Models\Produk;
 use App\Models\Resep;
+use App\Models\StokLapak;
+use App\Models\TransaksiDetail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -87,34 +90,6 @@ class KelolaProduk extends Component
     public function getSatuanResep($resep)
     {
         return $resep->satuan ?? ($resep->bahanBaku->satuan ?? 'gram');
-    }
-
-    /**
-     * Hitung estimasi HPP per 1 cup berdasarkan komposisi resep
-     */
-    public function hitungHppProduk($produk)
-    {
-        $totalHpp = 0;
-
-        foreach ($produk->reseps as $rsp) {
-            $bahan = $rsp->bahanBaku;
-            if (!$bahan) continue;
-
-            $hargaSatuanBahan = (float) ($bahan->harga_satuan ?? $bahan->harga_beli ?? $bahan->harga ?? 0);
-            $takaran = $this->getTakaranResep($rsp);
-            $satuanResep = $this->getSatuanResep($rsp);
-
-            if ($hargaSatuanBahan > 0 && $takaran > 0) {
-                $takaranDalamSatuanGudang = $this->konversiNilaiStok(
-                    $takaran,
-                    $satuanResep,
-                    $bahan->satuan
-                );
-                $totalHpp += ($takaranDalamSatuanGudang * $hargaSatuanBahan);
-            }
-        }
-
-        return round($totalHpp);
     }
 
     /**
@@ -231,6 +206,48 @@ class KelolaProduk extends Component
         session()->flash('message', "Status menu '{$produk->nama_produk}' berhasil diubah menjadi " . strtoupper($statusBaru) . ".");
     }
 
+    public function hapusProduk($id)
+    {
+        $produk = Produk::findOrFail($id);
+
+        if (Schema::hasTable('transaksi_details') && TransaksiDetail::where('produk_id', $id)->exists()) {
+            session()->flash('error', "Produk '{$produk->nama_produk}' memiliki riwayat transaksi penjualan dan tidak dapat dihapus permanen. Gunakan tombol Nonaktifkan.");
+            return;
+        }
+
+        if (Schema::hasTable('distribusi_stok_details') && DistribusiStokDetail::where('produk_id', $id)->exists()) {
+            session()->flash('error', "Produk '{$produk->nama_produk}' memiliki riwayat distribusi stok dan tidak dapat dihapus permanen. Gunakan tombol Nonaktifkan.");
+            return;
+        }
+
+        if (Schema::hasTable('stok_lapaks') && StokLapak::where('produk_id', $id)->where('jumlah_stok', '>', 0)->exists()) {
+            session()->flash('error', "Produk '{$produk->nama_produk}' masih memiliki sisa stok di lapak cabang.");
+            return;
+        }
+
+        try {
+            $namaProduk = '';
+
+            DB::transaction(function () use ($id, &$namaProduk) {
+                $lockedProduk = Produk::where('id', $id)->lockForUpdate()->firstOrFail();
+                $namaProduk = $lockedProduk->nama_produk;
+
+                Resep::where('produk_id', $id)->delete();
+                if (Schema::hasTable('stok_lapaks')) {
+                    StokLapak::where('produk_id', $id)->delete();
+                }
+
+                $lockedProduk->delete();
+
+                $this->catatLog('Hapus Produk', "Menghapus menu produk: {$namaProduk}");
+            });
+
+            session()->flash('message', "Produk '{$namaProduk}' berhasil dihapus.");
+        } catch (\Exception $e) {
+            session()->flash('error', 'Gagal menghapus produk: ' . $e->getMessage());
+        }
+    }
+
     public function duplikatProduk($id)
     {
         $produkAsli = Produk::with('reseps')->findOrFail($id);
@@ -254,9 +271,6 @@ class KelolaProduk extends Component
             }
             if (Schema::hasColumn('produks', 'harga')) {
                 $dataProduk['harga'] = $this->getHargaProduk($produkAsli);
-            }
-            if (Schema::hasColumn('produks', 'hpp')) {
-                $dataProduk['hpp'] = $produkAsli->hpp ?? 0;
             }
             if (Schema::hasColumn('produks', 'status')) {
                 $dataProduk['status'] = 'aktif';
@@ -340,30 +354,19 @@ class KelolaProduk extends Component
 
         $this->selectedProduk->load('reseps.bahanBaku');
 
-        // Sinkronisasi ulang HPP Produk
-        $hppBaru = $this->hitungHppProduk($this->selectedProduk);
-        if (Schema::hasColumn('produks', 'hpp')) {
-            $this->selectedProduk->update(['hpp' => $hppBaru]);
-        }
-
         $this->catatLog(
             'Set Resep Produk',
-            "Memperbarui komposisi resep produk: {$this->selectedProduk->nama_produk} (Estimasi HPP: Rp " . number_format($hppBaru, 0, ',', '.') . ")"
+            "Memperbarui komposisi resep produk: {$this->selectedProduk->nama_produk}"
         );
 
         $this->reset(['bahan_baku_id', 'jumlah_takaran']);
-        session()->flash('resep_message', 'Komposisi bahan berhasil disimpan dan HPP diperbarui!');
+        session()->flash('resep_message', 'Komposisi bahan berhasil disimpan!');
     }
 
     public function hapusResep($resepId)
     {
         Resep::destroy($resepId);
         $this->selectedProduk->load('reseps.bahanBaku');
-
-        $hppBaru = $this->hitungHppProduk($this->selectedProduk);
-        if (Schema::hasColumn('produks', 'hpp')) {
-            $this->selectedProduk->update(['hpp' => $hppBaru]);
-        }
 
         $this->catatLog(
             'Hapus Item Resep',

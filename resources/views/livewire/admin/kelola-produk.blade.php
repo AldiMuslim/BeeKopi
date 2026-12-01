@@ -6,8 +6,8 @@
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
                     <h1 class="text-xl font-bold text-gray-800">Manajemen Produk & Master Resep</h1>
-                    <p class="text-xs text-gray-500">Kelola katalog menu jualan, kalkulasi HPP & margin profit, stok
-                        pusat, serta takaran resep baku per cup.</p>
+                    <p class="text-xs text-gray-500">Kelola katalog menu jualan, stok pusat, serta takaran resep baku per
+                        cup.</p>
                 </div>
                 <button wire:click="openModalProduk"
                     class="inline-flex items-center justify-center px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-sm transition">
@@ -93,9 +93,6 @@
                 @forelse ($produks as $p)
                     @php
                         $hargaJual = $this->getHargaProduk($p);
-                        $hppCup = $this->hitungHppProduk($p);
-                        $marginRp = $hargaJual - $hppCup;
-                        $marginPct = $hargaJual > 0 ? round(($marginRp / $hargaJual) * 100) : 0;
                         $statusAktif = ($p->status ?? 'aktif') === 'aktif';
                     @endphp
                     <div
@@ -127,31 +124,14 @@
                                 </div>
                             </div>
 
-                            <!-- Finacial Box: HPP, Margin & Stok Pusat -->
+                            <!-- Info Stok Pusat -->
                             <div
-                                class="grid grid-cols-3 gap-2 p-2.5 bg-gray-50 rounded-xl border border-gray-100 text-xs">
-                                <div>
-                                    <span class="text-[10px] text-gray-400 block">Estimasi HPP</span>
-                                    <span class="font-bold text-gray-800">Rp
-                                        {{ number_format($hppCup, 0, ',', '.') }}</span>
-                                </div>
-                                <div>
-                                    <span class="text-[10px] text-gray-400 block">Margin Profit</span>
-                                    <span
-                                        class="font-extrabold {{ $marginPct < 30 ? 'text-rose-600' : 'text-emerald-600' }}">
-                                        {{ $marginPct }}%
-                                    </span>
-                                    @if ($hppCup > 0 && $marginPct < 30)
-                                        <span class="text-[9px] text-rose-600 font-bold block">Margin Rendah!</span>
-                                    @endif
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-[10px] text-gray-400 block">Stok Pusat</span>
-                                    <span
-                                        class="font-black {{ ($p->stok_pusat ?? 0) < 10 ? 'text-rose-600' : 'text-amber-600' }}">
-                                        {{ number_format($p->stok_pusat ?? 0, 0, ',', '.') }} cup
-                                    </span>
-                                </div>
+                                class="flex items-center justify-between p-2.5 bg-gray-50 rounded-xl border border-gray-100 text-xs">
+                                <span class="text-[11px] text-gray-500 font-semibold">Stok Siap Jual (Pusat)</span>
+                                <span
+                                    class="font-black {{ ($p->stok_pusat ?? 0) < 10 ? 'text-rose-600' : 'text-amber-600' }}">
+                                    {{ number_format($p->stok_pusat ?? 0, 0, ',', '.') }} cup
+                                </span>
                             </div>
 
                             <!-- Komposisi Resep List -->
@@ -191,7 +171,7 @@
                                 🧪 Atur Resep
                             </button>
 
-                            <div class="flex items-center gap-1">
+                            <div class="flex items-center gap-1 flex-wrap justify-end">
                                 <button wire:click="duplikatProduk({{ $p->id }})" title="Duplikat Menu & Resep"
                                     class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold rounded-lg transition text-[11px]">
                                     Copy
@@ -201,8 +181,13 @@
                                     Edit
                                 </button>
                                 <button wire:click="toggleStatus({{ $p->id }})"
-                                    class="px-2.5 py-1.5 {{ $statusAktif ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }} font-bold rounded-lg transition text-[11px]">
+                                    class="px-2.5 py-1.5 {{ $statusAktif ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }} font-bold rounded-lg transition text-[11px]">
                                     {{ $statusAktif ? 'Nonaktifkan' : 'Aktifkan' }}
+                                </button>
+                                <button wire:click="hapusProduk({{ $p->id }})"
+                                    wire:confirm="Yakin ingin menghapus permanen produk '{{ $p->nama_produk }}'?"
+                                    class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-lg transition text-[11px]">
+                                    Hapus
                                 </button>
                             </div>
                         </div>
@@ -309,13 +294,10 @@
                 </div>
             @endif
 
-            <!-- MODAL 2: PENGATURAN KOMPOSISI RESEP & KALKULATOR HPP -->
+            <!-- MODAL 2: PENGATURAN KOMPOSISI RESEP -->
             @if ($showModalResep && $selectedProduk)
                 @php
                     $modalHargaJual = $this->getHargaProduk($selectedProduk);
-                    $modalHpp = $this->hitungHppProduk($selectedProduk);
-                    $modalMarginRp = $modalHargaJual - $modalHpp;
-                    $modalMarginPct = $modalHargaJual > 0 ? round(($modalMarginRp / $modalHargaJual) * 100) : 0;
                 @endphp
                 <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
                     <div
@@ -338,27 +320,12 @@
                             </div>
                         @endif
 
-                        <!-- Live Summary HPP & Profitabilitas -->
-                        <div class="grid grid-cols-3 gap-3 p-3 bg-amber-50/70 border border-amber-200 rounded-xl">
-                            <div>
-                                <span class="text-[10px] text-gray-500 uppercase font-bold block">Harga Jual</span>
-                                <span class="text-sm font-black text-gray-800">Rp
-                                    {{ number_format($modalHargaJual, 0, ',', '.') }}</span>
-                            </div>
-                            <div>
-                                <span class="text-[10px] text-gray-500 uppercase font-bold block">Total HPP /
-                                    Cup</span>
-                                <span class="text-sm font-black text-amber-700">Rp
-                                    {{ number_format($modalHpp, 0, ',', '.') }}</span>
-                            </div>
-                            <div>
-                                <span class="text-[10px] text-gray-500 uppercase font-bold block">Estimasi
-                                    Margin</span>
-                                <span
-                                    class="text-sm font-black {{ $modalMarginRp < 0 ? 'text-rose-600' : 'text-emerald-600' }}">
-                                    Rp {{ number_format($modalMarginRp, 0, ',', '.') }} ({{ $modalMarginPct }}%)
-                                </span>
-                            </div>
+                        <!-- Ringkasan Harga Jual -->
+                        <div
+                            class="flex items-center justify-between p-3 bg-amber-50/70 border border-amber-200 rounded-xl">
+                            <span class="text-[11px] text-gray-600 uppercase font-bold">Harga Jual Menu</span>
+                            <span class="text-sm font-black text-gray-800">Rp
+                                {{ number_format($modalHargaJual, 0, ',', '.') }}</span>
                         </div>
 
                         <!-- Form Tambah / Update Bahan Resep -->
@@ -425,7 +392,6 @@
                                             class="bg-gray-50 border-b border-gray-200 text-[10px] font-bold uppercase text-gray-500">
                                             <th class="py-2.5 px-3">Nama Bahan</th>
                                             <th class="py-2.5 px-3">Takaran / Cup</th>
-                                            <th class="py-2.5 px-3">Beban Biaya (HPP)</th>
                                             <th class="py-2.5 px-3 text-center">Aksi</th>
                                         </tr>
                                     </thead>
@@ -435,13 +401,6 @@
                                                 $bahan = $rsp->bahanBaku;
                                                 $takaran = $this->getTakaranResep($rsp);
                                                 $satuan = $this->getSatuanResep($rsp);
-                                                $hargaSatuanBahan =
-                                                    (float) ($bahan->harga_satuan ??
-                                                        ($bahan->harga_beli ?? ($bahan->harga ?? 0)));
-                                                $konversiKeGudang = $bahan
-                                                    ? $this->konversiNilaiStok($takaran, $satuan, $bahan->satuan)
-                                                    : 0;
-                                                $biayaItem = round($konversiKeGudang * $hargaSatuanBahan);
                                             @endphp
                                             <tr class="hover:bg-gray-50">
                                                 <td class="py-2.5 px-3 font-bold text-gray-800">
@@ -449,9 +408,6 @@
                                                 <td class="py-2.5 px-3 font-extrabold text-amber-700">
                                                     {{ number_format($takaran, $takaran == floor($takaran) ? 0 : 2, ',', '.') }}
                                                     {{ $satuan }}
-                                                </td>
-                                                <td class="py-2.5 px-3 font-semibold text-gray-600">
-                                                    Rp {{ number_format($biayaItem, 0, ',', '.') }}
                                                 </td>
                                                 <td class="py-2.5 px-3 text-center">
                                                     <button type="button"
@@ -463,7 +419,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="4" class="py-6 text-center text-gray-400 italic">
+                                                <td colspan="3" class="py-6 text-center text-gray-400 italic">
                                                     Belum ada bahan baku di dalam resep ini.
                                                 </td>
                                             </tr>

@@ -6,7 +6,7 @@
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
                     <h1 class="text-xl font-bold text-gray-800">Master Bahan Baku Pusat</h1>
-                    <p class="text-xs text-gray-500">Kelola persediaan bahan mentah, standar harga satuan HPP, batas stok
+                    <p class="text-xs text-gray-500">Kelola persediaan bahan mentah, standar harga satuan, batas stok
                         minimum, dan keterkaitan resep menu.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -262,8 +262,7 @@
                                 <h3 class="text-base font-bold text-gray-800">
                                     {{ $bahan_baku_id ? 'Edit & Koreksi Bahan Baku' : 'Tambah Master Bahan Baku Baru' }}
                                 </h3>
-                                <p class="text-[11px] text-gray-400">Pastikan satuan dan harga per satuan sesuai untuk
-                                    akurasi HPP resep.</p>
+                                <p class="text-[11px] text-gray-400">Pastikan satuan dan harga per satuan sesuai.</p>
                             </div>
                             <button wire:click="$set('showModalBahan', false)"
                                 class="text-gray-400 hover:text-gray-600 font-bold text-lg">&times;</button>
