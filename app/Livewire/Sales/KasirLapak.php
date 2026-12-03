@@ -114,11 +114,6 @@ class KasirLapak extends Component
         }
     }
 
-    public function hapusItem($produkId)
-    {
-        unset($this->cart[$produkId]);
-    }
-
     public function getTotalProsesProperty()
     {
         return collect($this->cart)->sum('subtotal');

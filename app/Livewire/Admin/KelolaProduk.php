@@ -40,35 +40,6 @@ class KelolaProduk extends Component
     public $satuan_resep = 'gram';
 
     /**
-     * Konversi nilai antar satuan (kg <-> gram, liter <-> ml, pcs/buah/set)
-     */
-    public function konversiNilaiStok($jumlah, $fromSatuan, $toSatuan)
-    {
-        $from = strtolower(trim($fromSatuan ?? ''));
-        $to   = strtolower(trim($toSatuan ?? ''));
-
-        if ($from === $to || empty($from) || empty($to)) {
-            return (float) $jumlah;
-        }
-
-        if ($from === 'kg' && in_array($to, ['gram', 'gr', 'g'])) {
-            return (float) $jumlah * 1000;
-        }
-        if (in_array($from, ['gram', 'gr', 'g']) && $to === 'kg') {
-            return (float) $jumlah / 1000;
-        }
-
-        if (in_array($from, ['liter', 'l']) && $to === 'ml') {
-            return (float) $jumlah * 1000;
-        }
-        if ($from === 'ml' && in_array($to, ['liter', 'l'])) {
-            return (float) $jumlah / 1000;
-        }
-
-        return (float) $jumlah;
-    }
-
-    /**
      * Ambil nilai harga jual produk (mendukung kolom harga_jual maupun harga)
      */
     public function getHargaProduk($produk)
