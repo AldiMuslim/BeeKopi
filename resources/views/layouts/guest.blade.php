@@ -61,12 +61,12 @@
             }
         }
     }" @theme-changed.window="dark = $event.detail.dark"
-        class="min-h-screen flex flex-col justify-center items-center px-4 py-8 bg-gradient-to-br from-red-50/70 via-[#faf7f5] to-stone-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 relative">
+        class="min-h-screen flex flex-col justify-center items-center px-4 py-8 bg-transparent relative">
 
         <!-- Tombol Toggle Tema -->
         <button type="button" @click="toggleTheme()"
             :title="dark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'"
-            class="absolute top-4 right-4 p-2.5 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-stone-200 dark:border-slate-700 text-gray-600 dark:text-red-400 shadow-sm hover:scale-105 active:scale-95 transition">
+            class="absolute top-4 right-4 p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-gray-600 dark:text-red-400 shadow-sm hover:scale-105 active:scale-95 transition">
             <svg x-show="dark" style="display: none;" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -81,8 +81,11 @@
         <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white dark:bg-slate-800 border border-stone-200/80 dark:border-slate-700 shadow-xl shadow-stone-300/40 dark:shadow-none rounded-3xl overflow-hidden">
 
             <!-- Left Panel: Bee Kopi Crimson Showcase -->
-            <div class="lg:col-span-5 bg-gradient-to-br from-[#c81010] via-[#991b1b] to-stone-950 text-white p-7 sm:p-8 flex flex-col justify-between gap-6">
-                <div class="space-y-4">
+            <div class="lg:col-span-5 bg-gradient-to-br from-[#c81010] via-[#991b1b] to-stone-950 text-white p-7 sm:p-8 flex flex-col justify-between gap-6 relative overflow-hidden">
+                <!-- Aksen Pola Geometris Ringan -->
+                <div class="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full border border-white/10"></div>
+                <div class="pointer-events-none absolute -bottom-20 -left-16 w-56 h-56 rounded-full border border-white/10"></div>
+                <div class="space-y-4 relative z-10">
                     <a href="/" wire:navigate class="inline-flex items-center gap-3 group">
                         <img src="{{ asset('images/beekopi-logo.png') }}" alt="Logo Bee Kopi"
                             class="w-12 h-12 rounded-full object-cover shadow-lg ring-2 ring-white/40 group-hover:scale-105 transition">

@@ -15,23 +15,8 @@
                 </button>
             </div>
 
-            <!-- Flash Alert Notifications -->
-            @if (session()->has('message'))
-                <div
-                    class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-xl font-semibold flex justify-between items-center shadow-sm">
-                    <span>{{ session('message') }}</span>
-                    <button type="button" onclick="this.parentElement.remove()"
-                        class="text-emerald-900 font-bold">&times;</button>
-                </div>
-            @endif
-            @if (session()->has('error'))
-                <div
-                    class="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-semibold flex justify-between items-center shadow-sm">
-                    <span>{{ session('error') }}</span>
-                    <button type="button" onclick="this.parentElement.remove()"
-                        class="text-rose-900 font-bold">&times;</button>
-                </div>
-            @endif
+            <!-- Toast Notification Bridge -->
+            <x-flash-toast />
 
             <!-- Section 1: Top Summary Metric Cards -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -155,8 +140,9 @@
                                         </li>
                                     @empty
                                         <li
-                                            class="py-2 text-rose-500 italic text-[11px] font-semibold flex items-center gap-1">
-                                            ⚠️ Belum ada resep diatur (Tidak bisa diracik).
+                                            class="py-2 text-rose-500 italic text-[11px] font-semibold flex items-center gap-1.5">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
+                                            Belum ada resep diatur (Tidak bisa diracik).
                                         </li>
                                     @endforelse
                                 </ul>
@@ -168,7 +154,7 @@
                             class="pt-3 border-t border-gray-100 flex flex-wrap gap-1.5 justify-between items-center text-xs">
                             <button wire:click="openModalResep({{ $p->id }})"
                                 class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg transition shadow-sm text-[11px]">
-                                🧪 Atur Resep
+                                Atur Resep
                             </button>
 
                             <div class="flex items-center gap-1 flex-wrap justify-end">
@@ -312,13 +298,6 @@
                             <button wire:click="$set('showModalResep', false)"
                                 class="text-gray-400 hover:text-gray-600 font-bold text-lg">&times;</button>
                         </div>
-
-                        @if (session()->has('resep_message'))
-                            <div
-                                class="p-2.5 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl font-semibold">
-                                {{ session('resep_message') }}
-                            </div>
-                        @endif
 
                         <!-- Ringkasan Harga Jual -->
                         <div

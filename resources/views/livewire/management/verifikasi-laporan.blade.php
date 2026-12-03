@@ -10,20 +10,8 @@
                 </div>
             </div>
 
-            <!-- Flash Alert -->
-            @if (session()->has('message'))
-                <div class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-xl flex items-center justify-between shadow-sm">
-                    <span>{{ session('message') }}</span>
-                    <button type="button" class="font-bold text-emerald-800" onclick="this.parentElement.remove()">&times;</button>
-                </div>
-            @endif
-
-            @if (session()->has('error'))
-                <div class="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center justify-between shadow-sm">
-                    <span>{{ session('error') }}</span>
-                    <button type="button" class="font-bold text-rose-800" onclick="this.parentElement.remove()">&times;</button>
-                </div>
-            @endif
+            <!-- Toast Notification Bridge -->
+            <x-flash-toast />
 
             <!-- Tab Status & Filter Bar -->
             <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
@@ -199,7 +187,12 @@
 
                             <!-- Opname Stok Fisik & Warning Indikator Selisih -->
                             <div class="p-3.5 bg-gray-50 rounded-xl border border-gray-100 space-y-2">
-                                <span class="font-bold text-gray-800 block text-xs">Rekonsiliasi Fisik Cup:</span>
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-bold text-gray-800 text-xs">Rekonsiliasi Fisik Cup (Saat Tutup Shift):</span>
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-gray-100 text-gray-700 border border-gray-200">
+                                        Stok Lapak Saat Ini (Live): {{ $stokLapakSaatIni }} Cup
+                                    </span>
+                                </div>
                                 
                                 <div class="grid {{ $minumGratis > 0 ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-4' }} gap-2 text-center">
                                     <div class="bg-white p-2 rounded-lg border">
@@ -229,7 +222,7 @@
                                 <!-- WARNING BOX JIKA ADA SELISIH HILANG / UNACCOUNTED -->
                                 @if ($selisihUnaccounted < 0)
                                     <div class="p-2.5 bg-rose-50 border border-rose-200 rounded-lg text-rose-800 flex items-center justify-between font-bold text-[11px] animate-pulse">
-                                        <span>⚠️ Terdeteksi Selisih Cup Hilang (Unaccounted):</span>
+                                        <span>Terdeteksi Selisih Cup Hilang (Unaccounted):</span>
                                         <span class="text-rose-700 font-black text-xs">{{ abs($selisihUnaccounted) }} Cup Tidak Cocok</span>
                                     </div>
                                 @elseif ($selisihUnaccounted > 0)
@@ -239,7 +232,7 @@
                                     </div>
                                 @else
                                     <div class="p-2 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 text-[11px] font-bold text-center">
-                                        ✓ Stok Fisik Sinkron Tepat Sesuai Hitungan Sistem
+                                        Stok Fisik Sinkron Tepat Sesuai Hitungan Sistem
                                     </div>
                                 @endif
 

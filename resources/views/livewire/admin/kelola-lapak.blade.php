@@ -15,23 +15,8 @@
                 </button>
             </div>
 
-            <!-- Flash Alert Notifications -->
-            @if (session()->has('message'))
-                <div
-                    class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-xl font-semibold flex justify-between items-center shadow-sm">
-                    <span>{{ session('message') }}</span>
-                    <button type="button" onclick="this.parentElement.remove()"
-                        class="text-emerald-900 font-bold">&times;</button>
-                </div>
-            @endif
-            @if (session()->has('error'))
-                <div
-                    class="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-semibold flex justify-between items-center shadow-sm">
-                    <span>{{ session('error') }}</span>
-                    <button type="button" onclick="this.parentElement.remove()"
-                        class="text-rose-900 font-bold">&times;</button>
-                </div>
-            @endif
+            <!-- Toast Notification Bridge -->
+            <x-flash-toast />
 
             <!-- Filter & Search Bar -->
             <div
@@ -72,7 +57,7 @@
                             <div class="flex justify-between items-start gap-2">
                                 <div>
                                     <h3 class="font-bold text-gray-900 text-base">{{ $l->nama_lapak }}</h3>
-                                    <p class="text-xs text-gray-500 mt-0.5">📍
+                                    <p class="text-xs text-gray-500 mt-0.5">
                                         {{ $l->lokasi ?: 'Lokasi alamat belum diatur' }}</p>
                                 </div>
                                 <div class="shrink-0">
@@ -102,7 +87,7 @@
                                         @foreach ($l->users as $userSales)
                                             <span
                                                 class="px-2 py-0.5 bg-white border border-gray-200 text-gray-700 rounded-md text-[11px] font-semibold">
-                                                👤 {{ $userSales->name }}
+                                                {{ $userSales->name }}
                                             </span>
                                         @endforeach
                                     </div>
@@ -241,7 +226,7 @@
                                     @endforelse
                                 </div>
                                 <p class="text-[10px] text-gray-400">
-                                    💡 Mencentang sales yang sedang bertugas di cabang lain akan otomatis memindahkannya
+                                    Catatan: Mencentang sales yang sedang bertugas di cabang lain akan otomatis memindahkannya
                                     ke lapak ini.
                                 </p>
                             </div>

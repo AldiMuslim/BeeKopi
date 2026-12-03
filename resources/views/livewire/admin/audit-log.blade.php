@@ -13,39 +13,36 @@
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                     <button wire:click="exportCsv" wire:loading.attr="disabled"
                         class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition flex items-center gap-1.5">
-                        <span>📊 Unduh CSV / Excel</span>
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span>Unduh CSV / Excel</span>
                     </button>
 
                     <button onclick="window.print()"
-                        class="px-3.5 py-2 bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 font-bold rounded-xl shadow-sm transition">
-                        🖨️ Cetak
+                        class="px-3.5 py-2 bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 font-bold rounded-xl shadow-sm transition inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                        </svg>
+                        <span>Cetak</span>
                     </button>
 
                     <button wire:click="bersihkanLogLama"
                         wire:confirm="Hapus seluruh rekaman Audit Log yang berusia lebih dari 90 hari agar database tetap ringan?"
-                        class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl transition">
-                        🧹 Prune Log (&gt; 90 Hari)
+                        class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl transition inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        <span>Prune Log (&gt; 90 Hari)</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Flash Alert Notifications -->
-            @if (session()->has('message'))
-                <div
-                    class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-xl font-semibold flex justify-between items-center shadow-sm">
-                    <span>{{ session('message') }}</span>
-                    <button type="button" onclick="this.parentElement.remove()"
-                        class="text-emerald-900 font-bold">&times;</button>
-                </div>
-            @endif
-            @if (session()->has('error'))
-                <div
-                    class="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-semibold flex justify-between items-center shadow-sm">
-                    <span>{{ session('error') }}</span>
-                    <button type="button" onclick="this.parentElement.remove()"
-                        class="text-rose-900 font-bold">&times;</button>
-                </div>
-            @endif
+            <!-- Toast Notification Bridge -->
+            <x-flash-toast />
 
             <!-- Section 1: Top Metric Cards -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -140,7 +137,7 @@
                         @if ($selectedUserObj)
                             <span
                                 class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-full font-bold text-[11px]">
-                                👤 Pengguna: {{ $selectedUserObj->name }} ({{ $selectedUserObj->email }})
+                                Pengguna: {{ $selectedUserObj->name }} ({{ $selectedUserObj->email }})
                                 <button wire:click="$set('userFilter', '')"
                                     class="text-amber-900 hover:text-rose-600 font-black">&times;</button>
                             </span>
@@ -148,7 +145,8 @@
                         @if ($levelFilter === 'kritis')
                             <span
                                 class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-50 text-rose-800 border border-rose-200 rounded-full font-bold text-[11px]">
-                                ⚠️ Hanya Aksi Sensitif / Kritis
+                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                Hanya Aksi Sensitif / Kritis
                                 <button wire:click="$set('levelFilter', '')"
                                     class="text-rose-900 font-black">&times;</button>
                             </span>
@@ -212,7 +210,7 @@
                                         </span>
                                         @if ($log->user?->lapak)
                                             <span class="text-[10px] text-amber-700 font-semibold block mt-0.5">
-                                                📍 {{ $log->user->lapak->nama_lapak }}
+                                                {{ $log->user->lapak->nama_lapak }}
                                             </span>
                                         @endif
                                     </td>
@@ -317,7 +315,7 @@
                                 <span
                                     class="font-bold text-gray-800">{{ $selectedLog->user->role->label ?? ($selectedLog->user->role->name ?? 'Sistem') }}</span>
                                 <span class="text-[10px] text-amber-700 font-semibold block">
-                                    {{ $selectedLog->user?->lapak ? '📍 ' . $selectedLog->user->lapak->nama_lapak : 'Pusat / Non-Lapak' }}
+                                    {{ $selectedLog->user?->lapak ? $selectedLog->user->lapak->nama_lapak : 'Pusat / Non-Lapak' }}
                                 </span>
                             </div>
                         </div>
@@ -338,7 +336,7 @@
                                 <button
                                     wire:click="filterByUser({{ $selectedLog->user_id }}); $set('showModalDetail', false)"
                                     class="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold rounded-xl transition">
-                                    🔍 Lacak Semua Aktivitas {{ $selectedLog->user->name }}
+                                    Lacak Semua Aktivitas {{ $selectedLog->user->name }}
                                 </button>
                             @else
                                 <div></div>

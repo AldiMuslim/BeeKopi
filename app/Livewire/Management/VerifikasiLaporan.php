@@ -5,6 +5,7 @@ namespace App\Livewire\Management;
 use App\Models\AuditLog;
 use App\Models\Lapak;
 use App\Models\LaporanLapak;
+use App\Models\StokLapak;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -23,6 +24,7 @@ class VerifikasiLaporan extends Component
     public $selectedLaporan = null;
     public $showModalDetail = false;
     public $catatan_management = '';
+    public $stokLapakSaatIni = 0;
 
     protected $paginationTheme = 'tailwind';
 
@@ -42,13 +44,14 @@ class VerifikasiLaporan extends Component
     {
         $this->selectedLaporan = LaporanLapak::with(['lapak', 'user'])->findOrFail($id);
         $this->catatan_management = $this->selectedLaporan->catatan_management ?? '';
+        $this->stokLapakSaatIni = (int) StokLapak::where('lapak_id', $this->selectedLaporan->lapak_id)->sum('jumlah_stok');
         $this->showModalDetail = true;
     }
 
     public function closeModal()
     {
         $this->showModalDetail = false;
-        $this->reset(['selectedLaporan', 'catatan_management']);
+        $this->reset(['selectedLaporan', 'catatan_management', 'stokLapakSaatIni']);
     }
 
     private function catatAudit(string $judul, ?string $rincian = null): void

@@ -8,23 +8,8 @@
                 <p class="text-xs text-gray-500">Kirim produk siap jual dari Gudang Pusat ke armada lapak cabang.</p>
             </div>
 
-            <!-- Flash Alert -->
-            @if (session()->has('message'))
-                <div
-                    class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-xl flex justify-between items-center shadow-sm">
-                    <span>{{ session('message') }}</span>
-                    <button type="button" class="font-bold text-emerald-800"
-                        onclick="this.parentElement.remove()">&times;</button>
-                </div>
-            @endif
-            @if (session()->has('error'))
-                <div
-                    class="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex justify-between items-center shadow-sm">
-                    <span>{{ session('error') }}</span>
-                    <button type="button" class="font-bold text-rose-800"
-                        onclick="this.parentElement.remove()">&times;</button>
-                </div>
-            @endif
+            <!-- Toast Notification Bridge -->
+            <x-flash-toast />
 
             <!-- Section 1: Form Alokasi Pengiriman Stok Ke Lapak -->
             <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 space-y-4 text-xs">
@@ -111,7 +96,7 @@
                                         <label class="block text-[10px] font-semibold text-gray-500 mb-0.5">Dikirim
                                             (Cup)</label>
                                         <input type="number" min="0" max="{{ $p->stok_pusat }}"
-                                            wire:model.live="jumlah_cup.{{ $p->id }}" placeholder="0"
+                                            wire:model.live.debounce.350ms="jumlah_cup.{{ $p->id }}" placeholder="0"
                                             onfocus="this.select()"
                                             class="w-full px-2.5 py-1.5 border rounded-lg focus:ring-2 bg-white font-black text-center text-xs {{ $isOver ? 'border-rose-500 text-rose-700 focus:ring-rose-500' : 'border-gray-200 text-gray-800 focus:ring-amber-500' }}">
                                         @if ($isOver)

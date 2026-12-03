@@ -15,23 +15,8 @@
                 </button>
             </div>
 
-            <!-- Flash Notifications -->
-            @if (session()->has('message'))
-                <div
-                    class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-xl font-semibold flex justify-between items-center shadow-sm">
-                    <span>{{ session('message') }}</span>
-                    <button type="button" onclick="this.parentElement.remove()"
-                        class="text-emerald-900 font-bold">&times;</button>
-                </div>
-            @endif
-            @if (session()->has('error'))
-                <div
-                    class="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-semibold flex justify-between items-center shadow-sm">
-                    <span>{{ session('error') }}</span>
-                    <button type="button" onclick="this.parentElement.remove()"
-                        class="text-rose-900 font-bold">&times;</button>
-                </div>
-            @endif
+            <!-- Toast Notification Bridge -->
+            <x-flash-toast />
 
             <!-- Cards Summary Ringkasan Stok -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -42,8 +27,11 @@
                         <span class="text-xl font-black text-gray-800">{{ $totalBahan }} Jenis</span>
                     </div>
                     <div
-                        class="w-9 h-9 bg-gray-100 rounded-lg flex items-center justify-center text-gray-600 font-bold text-xs shrink-0">
-                        📦
+                        class="w-9 h-9 bg-gray-100 rounded-lg flex items-center justify-center text-gray-600 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        </svg>
                     </div>
                 </div>
 
@@ -54,8 +42,10 @@
                         <span class="text-xl font-black text-emerald-700">{{ $countAman }} Jenis</span>
                     </div>
                     <div
-                        class="w-9 h-9 bg-emerald-100 rounded-lg flex items-center justify-center text-emerald-700 font-bold text-xs shrink-0">
-                        ✓
+                        class="w-9 h-9 bg-emerald-100 rounded-lg flex items-center justify-center text-emerald-700 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
                     </div>
                 </div>
 
@@ -67,8 +57,11 @@
                         <span class="text-xl font-black text-amber-700">{{ $countMenipis }} Jenis</span>
                     </div>
                     <div
-                        class="w-9 h-9 bg-amber-100 rounded-lg flex items-center justify-center text-amber-700 font-bold text-xs shrink-0">
-                        ⚠️
+                        class="w-9 h-9 bg-amber-100 rounded-lg flex items-center justify-center text-amber-700 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
                     </div>
                 </div>
             </div>
@@ -457,7 +450,7 @@
                                 <div class="{{ $jenis_penyesuaian !== 'belanja' ? 'sm:col-span-2' : '' }}">
                                     <label class="block font-bold text-gray-700 mb-1">Jumlah
                                         ({{ $selectedBahan->satuan }}):</label>
-                                    <input type="number" step="0.01" wire:model.live="jumlah_jumlah"
+                                    <input type="number" step="0.01" wire:model.live.debounce.400ms="jumlah_jumlah"
                                         placeholder="0.00"
                                         class="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-emerald-500 bg-white font-black text-gray-900">
                                     @error('jumlah_jumlah')
@@ -470,7 +463,7 @@
                                     <div>
                                         <label class="block font-bold text-gray-700 mb-1">Harga Beli / Satuan
                                             (Rp):</label>
-                                        <input type="number" step="any" wire:model.live="harga_beli_satuan"
+                                        <input type="number" step="any" wire:model.live.debounce.400ms="harga_beli_satuan"
                                             placeholder="0"
                                             class="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-emerald-500 bg-white font-bold text-emerald-700">
                                         @error('harga_beli_satuan')

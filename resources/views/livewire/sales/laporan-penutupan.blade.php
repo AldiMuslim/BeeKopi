@@ -20,17 +20,8 @@
                 @endif
             </div>
 
-            <!-- Flash Alert -->
-            @if (session()->has('message'))
-                <div class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-lg">
-                    {{ session('message') }}
-                </div>
-            @endif
-            @if (session()->has('error'))
-                <div class="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg">
-                    {{ session('error') }}
-                </div>
-            @endif
+            <!-- Toast Notification Bridge -->
+            <x-flash-toast />
 
             <!-- Lock Banner Warning -->
             @if ($isLocked)
@@ -153,24 +144,25 @@
                             <!-- Discrepancy Badge -->
                             @if ($this->selisihCup === 0)
                                 <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 font-black rounded-lg text-xs">
-                                    ✓ Stok Pas (0 Selisih)
+                                    Stok Pas (0 Selisih)
                                 </span>
                             @elseif ($this->selisihCup > 0)
                                 <span
                                     class="px-2.5 py-1 bg-rose-100 text-rose-800 font-black rounded-lg text-xs animate-pulse">
-                                    ⚠ Ada Selisih {{ $this->selisihCup }} Cup
+                                    Ada Selisih {{ $this->selisihCup }} Cup
                                 </span>
                             @else
                                 <span class="px-2.5 py-1 bg-amber-100 text-amber-800 font-black rounded-lg text-xs">
-                                    ⚠ Fisik Lebih {{ abs($this->selisihCup) }} Cup
+                                    Fisik Lebih {{ abs($this->selisihCup) }} Cup
                                 </span>
                             @endif
                         </div>
                     </div>
 
                     <div class="space-y-3">
-                        <p class="text-xs text-gray-500">Nilai Sisa Stok Sekarang otomatis terisi sesuai sisa stok di
-                            lapak. Sesuaikan jika ada perbedaan fisik:</p>
+                        <p class="text-xs text-gray-500">Nilai Sisa Stok Sekarang bersifat permanen (otomatis mengikuti
+                            stok sistem lapak dan tidak dapat diubah). Isi kolom Rusak/Tumpah jika ada cup rusak atau
+                            tumpah:</p>
 
                         @forelse ($stokLapaks as $stok)
                             @php
@@ -196,17 +188,15 @@
                                 <div class="grid grid-cols-2 gap-2 w-full sm:w-auto">
                                     <div>
                                         <label class="block text-[10px] font-semibold text-gray-500 mb-0.5">Sisa Stok
-                                            Sekarang</label>
-                                        <input type="number" min="0"
-                                            wire:model.live="sisa_fisik_per_produk.{{ $stok->produk_id }}"
-                                            placeholder="0" onfocus="this.select()" @disabled($isLocked)
-                                            class="w-28 px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs font-bold text-gray-800 focus:ring-2 focus:ring-amber-500 bg-white disabled:bg-gray-100 disabled:text-gray-400">
+                                            Sekarang <span class="text-gray-400 font-normal">(Permanen)</span></label>
+                                        <input type="number" value="{{ $stok->jumlah_stok }}" readonly disabled
+                                            class="w-28 px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs font-bold text-gray-600 bg-gray-100 cursor-not-allowed select-none">
                                     </div>
                                     <div>
                                         <label
                                             class="block text-[10px] font-semibold text-rose-500 mb-0.5">Rusak/Tumpah</label>
                                         <input type="number" min="0"
-                                            wire:model.live="rusak_per_produk.{{ $stok->produk_id }}" placeholder="0"
+                                            wire:model.live.debounce.400ms="rusak_per_produk.{{ $stok->produk_id }}" placeholder="0"
                                             onfocus="this.select()" @disabled($isLocked)
                                             class="w-28 px-2.5 py-1.5 border border-rose-200 rounded-lg text-xs font-bold text-rose-700 focus:ring-2 focus:ring-rose-500 bg-white disabled:bg-gray-100 disabled:text-gray-400">
                                     </div>
@@ -360,7 +350,7 @@
                             <span class="text-[11px] text-gray-500 block">Isi <b>0</b> jika tidak ada, atau masukkan jumlah orang untuk mengisi detailnya.</span>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
-                            <input type="number" min="0" max="50" wire:model.live="minum_gratis_orang"
+                            <input type="number" min="0" max="50" wire:model.live.debounce.400ms="minum_gratis_orang"
                                 @disabled($isLocked) onfocus="this.select()" placeholder="0"
                                 class="w-24 px-3 py-2 border border-blue-200 rounded-lg text-sm font-black text-center text-blue-700 focus:ring-2 focus:ring-blue-500 bg-white disabled:bg-gray-100 disabled:text-gray-400">
                             <span class="text-xs font-semibold text-gray-600">Orang</span>
@@ -437,7 +427,7 @@
                                                 Jumlah Cup <span class="text-rose-500">*</span>
                                             </label>
                                             <input type="number" min="1" max="50"
-                                                wire:model.live="minum_gratis_items.{{ $index }}.jumlah_cup"
+                                                wire:model.live.debounce.400ms="minum_gratis_items.{{ $index }}.jumlah_cup"
                                                 @disabled($isLocked) onfocus="this.select()"
                                                 class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-blue-500 bg-white disabled:bg-gray-100 disabled:text-gray-400">
                                             @error("minum_gratis_items.{$index}.jumlah_cup")

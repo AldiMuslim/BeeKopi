@@ -27,7 +27,7 @@
                 <div class="flex flex-wrap items-center gap-2.5 text-xs shrink-0">
                     <select wire:model.live="filterLapak"
                         class="pl-3.5 pr-9 py-2 border border-gray-200 rounded-xl bg-gray-50 hover:bg-white focus:ring-2 focus:ring-amber-500 font-semibold text-gray-700 transition cursor-pointer">
-                        <option value="">📍 Semua Armada Lapak</option>
+                        <option value="">Semua Armada Lapak</option>
                         @foreach ($allLapaks as $lpk)
                             <option value="{{ $lpk->id }}">{{ $lpk->nama_lapak }}</option>
                         @endforeach

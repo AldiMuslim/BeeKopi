@@ -12,6 +12,7 @@ use App\Models\TransaksiDetail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class LaporanPenutupan extends Component
@@ -19,7 +20,8 @@ class LaporanPenutupan extends Component
     public $tanggal;
     public $isLocked = false;
 
-    // Opname fisik per produk
+    // Opname fisik per produk (sisa_fisik_per_produk permanen mengikuti stok sistem lapak)
+    #[Locked]
     public $sisa_fisik_per_produk = [];
     public $rusak_per_produk = [];
     public $alasan_stok_rusak = '';
@@ -189,7 +191,7 @@ class LaporanPenutupan extends Component
 
     public function getSisaStokFisikTotalProperty()
     {
-        return array_sum(array_map('intval', $this->sisa_fisik_per_produk));
+        return max(0, $this->stokSistemTotal - $this->stokRusakTotal - $this->minumGratisTotalCup);
     }
 
     public function getStokRusakTotalProperty()
@@ -269,7 +271,6 @@ class LaporanPenutupan extends Component
         }
 
         $rules = [
-            'sisa_fisik_per_produk.*' => 'required|numeric|min:0',
             'rusak_per_produk.*'      => 'required|integer|min:0',
             'minum_gratis_orang'      => 'required|integer|min:0|max:50',
         ];
@@ -300,6 +301,10 @@ class LaporanPenutupan extends Component
         $this->validate($rules, $messages);
 
         $lapakId = Auth::user()->lapak_id;
+        $this->sisa_fisik_per_produk = StokLapak::where('lapak_id', $lapakId)
+            ->pluck('jumlah_stok', 'produk_id')
+            ->map(fn($qty) => (int) $qty)
+            ->toArray();
         $sisaFisikTotal = $this->sisaStokFisikTotal;
         $stokSistemTotal = $this->stokSistemTotal;
         $selisihCup = $this->selisihCup;
@@ -387,14 +392,15 @@ class LaporanPenutupan extends Component
                 }
 
                 $totalStokAwal = $stokSistemTotal + $this->total_cup_sistem;
-                $totalTerjualFisik = max(0, $totalStokAwal - $sisaFisikTotal - $stokRusakTotal - $minumGratisTotalCup);
+                $sisaAkhirShift = max(0, $stokSistemTotal - $stokRusakTotal - $minumGratisTotalCup);
+                $totalTerjualFisik = max(0, $totalStokAwal - $sisaAkhirShift - $stokRusakTotal - $minumGratisTotalCup);
 
                 LaporanLapak::create([
                     'lapak_id'               => $lapakId,
                     'user_id'                => Auth::id(),
                     'tanggal'                => $this->tanggal,
                     'stok_awal'              => $totalStokAwal,
-                    'sisa_stok_fisik'        => $sisaFisikTotal,
+                    'sisa_stok_fisik'        => $sisaAkhirShift,
                     'total_terjual_sistem'   => $this->total_cup_sistem,
                     'total_terjual_fisik'    => $totalTerjualFisik,
                     'stok_rusak_cup'         => $stokRusakTotal,

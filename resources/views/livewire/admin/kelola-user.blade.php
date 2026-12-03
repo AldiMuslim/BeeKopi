@@ -15,23 +15,8 @@
                 </button>
             </div>
 
-            <!-- Flash Alert Notifications -->
-            @if (session()->has('message'))
-                <div
-                    class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-xl font-semibold flex justify-between items-center shadow-sm">
-                    <span>{{ session('message') }}</span>
-                    <button type="button" onclick="this.parentElement.remove()"
-                        class="text-emerald-900 font-bold">&times;</button>
-                </div>
-            @endif
-            @if (session()->has('error'))
-                <div
-                    class="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-semibold flex justify-between items-center shadow-sm">
-                    <span>{{ session('error') }}</span>
-                    <button type="button" onclick="this.parentElement.remove()"
-                        class="text-rose-900 font-bold">&times;</button>
-                </div>
-            @endif
+            <!-- Toast Notification Bridge -->
+            <x-flash-toast />
 
             <!-- Filter & Search Bar -->
             <div
@@ -106,7 +91,7 @@
                                     </td>
                                     <td class="py-3.5 px-4 font-semibold text-gray-800 whitespace-nowrap">
                                         @if ($u->lapak)
-                                            <span class="text-amber-700 font-bold">📍 {{ $u->lapak->nama_lapak }}</span>
+                                            <span class="text-amber-700 font-bold">{{ $u->lapak->nama_lapak }}</span>
                                         @else
                                             <span class="text-gray-400 italic font-normal">-</span>
                                         @endif

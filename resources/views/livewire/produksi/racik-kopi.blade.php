@@ -18,23 +18,8 @@
                 </button>
             </div>
 
-            <!-- Flash Alert -->
-            @if (session()->has('message'))
-                <div
-                    class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-xl font-semibold flex justify-between items-center shadow-sm">
-                    <span>{{ session('message') }}</span>
-                    <button type="button" onclick="this.parentElement.remove()"
-                        class="text-emerald-900 font-bold">&times;</button>
-                </div>
-            @endif
-            @if (session()->has('error'))
-                <div
-                    class="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-semibold flex justify-between items-center shadow-sm">
-                    <span>{{ session('error') }}</span>
-                    <button type="button" onclick="this.parentElement.remove()"
-                        class="text-rose-900 font-bold">&times;</button>
-                </div>
-            @endif
+            <!-- Toast Notification Bridge -->
+            <x-flash-toast />
 
             <!-- Section 1: Form Batch Racik Kopi & Preview (Grid 2 Kolom) -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
@@ -69,7 +54,7 @@
 
                         <div>
                             <label class="block font-bold text-gray-700 mb-1">Jumlah Porsi / Batch (Cup):</label>
-                            <input type="number" wire:model.live="jumlah_cup" min="1"
+                            <input type="number" wire:model.live.debounce.350ms="jumlah_cup" min="1"
                                 class="w-full px-3 py-2 border rounded-xl text-xs focus:ring-2 focus:ring-amber-500 bg-white font-black text-gray-900">
                         </div>
 
@@ -306,7 +291,7 @@
                             </div>
                             <div>
                                 <label class="block font-bold text-gray-700 mb-1">Harga Jual (Rp):</label>
-                                <input type="number" wire:model.live="harga_jual" placeholder="15000"
+                                <input type="number" wire:model.live.debounce.400ms="harga_jual" placeholder="15000"
                                     class="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-amber-500 bg-white font-bold text-amber-700">
                                 @error('harga_jual')
                                     <span
@@ -346,7 +331,7 @@
                                     </div>
                                     <div class="w-28">
                                         <input type="number" step="0.01"
-                                            wire:model.live="komposisi.{{ $index }}.takaran_per_cup"
+                                            wire:model.live.debounce.400ms="komposisi.{{ $index }}.takaran_per_cup"
                                             placeholder="Takaran"
                                             class="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-amber-500 bg-white font-bold">
                                         @error("komposisi.{$index}.takaran_per_cup")

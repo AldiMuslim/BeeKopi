@@ -30,7 +30,7 @@
         }
     }
 }" @theme-changed.window="dark = $event.detail.dark"
-    class="sticky top-0 z-40 bg-white/95 dark:bg-slate-800/95 backdrop-blur-sm border-b border-gray-200/80 dark:border-slate-700/80 shadow-xs">
+    class="sticky top-0 z-40 bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 shadow-xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-16 gap-3">
             <!-- Left: Brand & Role Navigation -->
@@ -182,7 +182,7 @@
             <div class="hidden md:flex items-center gap-2.5 shrink-0">
                 <button type="button" @click="toggleTheme()"
                     :title="dark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'"
-                    class="p-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 text-gray-600 dark:text-amber-400 hover:bg-gray-100 dark:hover:bg-slate-700 hover:scale-105 active:scale-95 transition focus:outline-none">
+                    class="p-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-stone-100 dark:bg-slate-900 text-gray-700 dark:text-amber-400 hover:bg-stone-200 dark:hover:bg-slate-700 hover:scale-105 active:scale-95 transition focus:outline-none">
                     <svg x-show="dark" style="display: none;" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -196,7 +196,7 @@
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button
-                            class="inline-flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl border border-gray-200/80 dark:border-slate-700 bg-gray-50/70 dark:bg-slate-900/60 hover:bg-gray-100 dark:hover:bg-slate-700/70 transition focus:outline-none">
+                            class="inline-flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-stone-100 dark:bg-slate-900 hover:bg-stone-200 dark:hover:bg-slate-700 transition focus:outline-none">
                             <span class="w-7 h-7 rounded-lg bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300 font-black text-xs flex items-center justify-center">
                                 {{ $initials ?: 'BK' }}
                             </span>
@@ -231,7 +231,7 @@
             <!-- Mobile Controls -->
             <div class="flex items-center gap-2 md:hidden">
                 <button type="button" @click="toggleTheme()"
-                    class="p-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 text-gray-600 dark:text-amber-400 focus:outline-none transition">
+                    class="p-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-stone-100 dark:bg-slate-900 text-gray-700 dark:text-amber-400 focus:outline-none transition">
                     <svg x-show="dark" style="display: none;" class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />

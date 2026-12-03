@@ -10,17 +10,8 @@
                     kasir.</p>
             </div>
 
-            <!-- Alert Notification -->
-            @if (session()->has('message'))
-                <div class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-lg">
-                    {{ session('message') }}
-                </div>
-            @endif
-            @if (session()->has('error'))
-                <div class="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg">
-                    {{ session('error') }}
-                </div>
-            @endif
+            <!-- Toast Notification Bridge -->
+            <x-flash-toast />
 
             <!-- Section 1: Pengiriman Dalam Transit (Butuh Konfirmasi Sales) -->
             <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 space-y-4 text-xs">
@@ -77,7 +68,7 @@
                                     </button>
                                     <button wire:click="terimaStok({{ $dst->id }})"
                                         class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition shadow-sm">
-                                        ✓ Terima & Tambah Stok
+                                        Terima &amp; Tambah Stok
                                     </button>
                                 </div>
                             </div>
@@ -87,14 +78,14 @@
                                 <div>
                                     <label class="block text-[10px] font-semibold text-gray-600 mb-1">Catatan Penerimaan
                                         / Transit (Opsional):</label>
-                                    <input type="text" wire:model.live="catatan_penerimaan.{{ $dst->id }}"
+                                    <input type="text" wire:model="catatan_penerimaan.{{ $dst->id }}"
                                         placeholder="Misal: Diterima lengkap / 1 cup pecah di jalan"
                                         class="w-full px-3 py-1.5 border border-gray-200 rounded-md text-xs focus:ring-2 focus:ring-emerald-500 bg-white">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-semibold text-rose-600 mb-1">Alasan Penolakan
                                         (Wajib jika menolak):</label>
-                                    <input type="text" wire:model.live="catatan_penolakan.{{ $dst->id }}"
+                                    <input type="text" wire:model="catatan_penolakan.{{ $dst->id }}"
                                         placeholder="Misal: Jumlah cup tidak sesuai manifest kirim"
                                         class="w-full px-3 py-1.5 border border-rose-200 rounded-md text-xs focus:ring-2 focus:ring-rose-500 bg-white">
                                 </div>

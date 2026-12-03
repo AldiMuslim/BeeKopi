@@ -66,39 +66,85 @@
 </head>
 
 <body class="font-sans antialiased bg-gray-100 dark:bg-slate-900 text-gray-900 dark:text-slate-100">
-    <!-- Top Progress Bar Livewire Ringan -->
+    <!-- Top Progress Bar (Hanya saat berpindah halaman, bukan saat mengetik/input) -->
     <div id="livewire-top-progress"
         class="fixed top-0 left-0 right-0 h-0.5 bg-red-600 z-[9999] origin-left scale-x-0 opacity-0 transition-transform duration-200 pointer-events-none">
     </div>
     <script>
-        document.addEventListener('livewire:init', () => {
-            const bar = document.getElementById('livewire-top-progress');
-            if (!bar || !window.Livewire) return;
-            let active = 0;
-            Livewire.hook('request', ({ respond, fail }) => {
-                active++;
-                bar.classList.remove('opacity-0', 'scale-x-0');
+        (function() {
+            const getBar = () => document.getElementById('livewire-top-progress');
+            document.addEventListener('livewire:navigating', () => {
+                const bar = getBar();
+                if (!bar) return;
+                bar.classList.remove('opacity-0', 'scale-x-0', 'scale-x-100');
                 bar.classList.add('opacity-100', 'scale-x-75');
-                const finish = () => {
-                    active = Math.max(0, active - 1);
-                    if (active === 0) {
-                        bar.classList.remove('scale-x-75');
-                        bar.classList.add('scale-x-100');
-                        setTimeout(() => {
-                            if (active === 0) {
-                                bar.classList.remove('opacity-100', 'scale-x-100');
-                                bar.classList.add('opacity-0', 'scale-x-0');
-                            }
-                        }, 180);
-                    }
-                };
-                respond(finish);
-                fail(finish);
             });
-        });
+            document.addEventListener('livewire:navigated', () => {
+                const bar = getBar();
+                if (!bar) return;
+                bar.classList.remove('scale-x-75');
+                bar.classList.add('scale-x-100');
+                setTimeout(() => {
+                    bar.classList.remove('opacity-100', 'scale-x-100');
+                    bar.classList.add('opacity-0', 'scale-x-0');
+                }, 180);
+            });
+        })();
     </script>
 
-    <div class="min-h-screen bg-gray-100 dark:bg-slate-900">
+    <!-- Global Toast Notification Container -->
+    <div x-data="{
+            toasts: [],
+            add(detail) {
+                const id = Date.now() + Math.random();
+                const type = detail?.type || 'success';
+                const message = detail?.message || '';
+                if (!message) return;
+                this.toasts.push({ id, type, message });
+                setTimeout(() => this.remove(id), 4500);
+            },
+            remove(id) {
+                this.toasts = this.toasts.filter(t => t.id !== id);
+            }
+        }"
+        @toast.window="add($event.detail)"
+        class="fixed top-4 right-4 z-[9999] flex flex-col gap-2.5 w-[calc(100vw-2rem)] max-w-sm pointer-events-none">
+        <template x-for="t in toasts" :key="t.id">
+            <div x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 translate-y-2 scale-95"
+                x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 scale-95"
+                class="pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl shadow-xl border text-xs font-medium"
+                :class="t.type === 'error'
+                    ? 'bg-rose-50 dark:bg-rose-950 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'
+                    : (t.type === 'warning'
+                        ? 'bg-amber-50 dark:bg-amber-950 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200'
+                        : 'bg-emerald-50 dark:bg-emerald-950 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200')">
+                <div class="shrink-0 mt-0.5">
+                    <template x-if="t.type === 'error'">
+                        <svg class="w-4 h-4 text-rose-600 dark:text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </template>
+                    <template x-if="t.type !== 'error'">
+                        <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </template>
+                </div>
+                <p class="flex-1 leading-relaxed" x-text="t.message"></p>
+                <button type="button" @click="remove(t.id)" class="shrink-0 opacity-60 hover:opacity-100 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </template>
+    </div>
+
+    <div class="min-h-screen bg-transparent">
         <livewire:layout.navigation />
 
         <!-- Page Heading -->

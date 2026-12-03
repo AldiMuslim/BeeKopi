@@ -135,40 +135,84 @@ class KasirLapak extends Component
         AuditLog::create($data);
     }
 
-    public function prosesTransaksi()
+    public function prosesTransaksi($cartItemsInput = null, $metodeInput = null, $bayarTunaiInput = null, $bayarQrisInput = null)
     {
-        if (empty($this->cart)) {
+        $rawCart = is_array($cartItemsInput) ? $cartItemsInput : $this->cart;
+        $metode = $metodeInput ?? $this->metode_pembayaran;
+
+        if (empty($rawCart)) {
             session()->flash('error', 'Keranjang belanja masih kosong.');
             return;
         }
 
         $lapakId = Auth::user()->lapak_id;
-        $totalHarga = $this->totalProses;
+
+        // Normalisasi & hitung ulang harga/subtotal di server (jangan percaya harga dari client)
+        $qtyPerProduk = [];
+        foreach ($rawCart as $item) {
+            $pId = (int) ($item['produk_id'] ?? 0);
+            $qty = (int) ($item['jumlah'] ?? 0);
+            if ($pId > 0 && $qty > 0) {
+                $qtyPerProduk[$pId] = ($qtyPerProduk[$pId] ?? 0) + $qty;
+            }
+        }
+
+        if (empty($qtyPerProduk)) {
+            session()->flash('error', 'Keranjang belanja masih kosong.');
+            return;
+        }
+
+        ksort($qtyPerProduk);
+        $produks = Produk::whereIn('id', array_keys($qtyPerProduk))
+            ->where('status', 'aktif')
+            ->get()
+            ->keyBy('id');
+
+        $cartItems = [];
+        $totalHarga = 0;
+        foreach ($qtyPerProduk as $pId => $qty) {
+            $produk = $produks->get($pId);
+            if (!$produk) {
+                session()->flash('error', 'Produk tidak ditemukan atau sudah nonaktif.');
+                return;
+            }
+            $subtotal = $qty * (int) $produk->harga_jual;
+            $cartItems[$pId] = [
+                'produk_id'   => $pId,
+                'nama_produk' => $produk->nama_produk,
+                'harga_jual'  => (int) $produk->harga_jual,
+                'jumlah'      => $qty,
+                'subtotal'    => $subtotal,
+            ];
+            $totalHarga += $subtotal;
+        }
+
         $bayarTunai = 0;
         $bayarQris = 0;
 
-        if ($this->metode_pembayaran === 'split') {
-            $bayarTunai = (int) $this->bayar_tunai;
-            $bayarQris = (int) $this->bayar_qris;
+        if ($metode === 'split') {
+            $bayarTunai = (int) ($bayarTunaiInput ?? $this->bayar_tunai);
+            $bayarQris = (int) ($bayarQrisInput ?? $this->bayar_qris);
 
             if (($bayarTunai + $bayarQris) !== (int) $totalHarga) {
                 session()->flash('error', 'Jumlah Nominal Tunai + QRIS harus sama persis dengan Total Transaksi (Rp ' . number_format($totalHarga, 0, ',', '.') . ').');
                 return;
             }
-        } elseif ($this->metode_pembayaran === 'tunai') {
+        } elseif ($metode === 'tunai') {
             $bayarTunai = $totalHarga;
             $bayarQris = 0;
-        } elseif ($this->metode_pembayaran === 'qris') {
+        } elseif ($metode === 'qris') {
             $bayarTunai = 0;
             $bayarQris = $totalHarga;
+        } else {
+            session()->flash('error', 'Metode pembayaran tidak valid.');
+            return;
         }
 
         $shiftInfo = $this->getTanggalShiftAktif();
-        $cartItems = $this->cart;
-        ksort($cartItems);
 
         try {
-            DB::transaction(function () use ($lapakId, $totalHarga, $bayarTunai, $bayarQris, $shiftInfo, $cartItems) {
+            DB::transaction(function () use ($lapakId, $totalHarga, $metode, $bayarTunai, $bayarQris, $shiftInfo, $cartItems) {
                 $lockedStoks = [];
                 $totalCup = 0;
 
@@ -192,7 +236,7 @@ class KasirLapak extends Component
                     'lapak_id'          => $lapakId,
                     'user_id'           => Auth::id(),
                     'total_harga'       => $totalHarga,
-                    'metode_pembayaran' => $this->metode_pembayaran,
+                    'metode_pembayaran' => $metode,
                     'bayar_tunai'       => $bayarTunai,
                     'bayar_qris'        => $bayarQris,
                     'status'            => 'selesai',
@@ -216,7 +260,7 @@ class KasirLapak extends Component
                 $namaLapak = Lapak::find($lapakId)->nama_lapak ?? "Lapak #{$lapakId}";
                 $this->catatAudit(
                     'Transaksi Kasir POS Lapak',
-                    "{$namaLapak} - #{$nomorTransaksi} ({$totalCup} cup, " . strtoupper($this->metode_pembayaran) . ", Total: Rp " . number_format($totalHarga, 0, ',', '.') . ")"
+                    "{$namaLapak} - #{$nomorTransaksi} ({$totalCup} cup, " . strtoupper($metode) . ", Total: Rp " . number_format($totalHarga, 0, ',', '.') . ")"
                 );
             });
 
@@ -224,6 +268,9 @@ class KasirLapak extends Component
             $this->bayar_tunai = null;
             $this->bayar_qris = null;
             $this->metode_pembayaran = 'tunai';
+
+            $freshStoks = $this->getStokMenuPayload($lapakId);
+            $this->dispatch('pos-transaksi-berhasil', stoks: $freshStoks);
 
             if ($shiftInfo['is_pending_next_shift']) {
                 session()->flash('message', 'Transaksi berhasil! Karena laporan shift hari ini sudah dikirim, penjualan ini otomatis masuk ke Shift Besok (' . \Carbon\Carbon::parse($shiftInfo['tanggal'])->format('d M Y') . ').');
@@ -235,30 +282,47 @@ class KasirLapak extends Component
         }
     }
 
+    private function getStokMenuPayload($lapakId): array
+    {
+        return StokLapak::with('produk')
+            ->where('lapak_id', $lapakId)
+            ->whereHas('produk', fn($q) => $q->where('status', 'aktif'))
+            ->get()
+            ->map(fn($stok) => [
+                'produk_id'    => (int) $stok->produk_id,
+                'nama_produk'  => $stok->produk->nama_produk ?? 'Produk',
+                'kategori'     => $stok->produk->kategori ?? '',
+                'harga_jual'   => (int) ($stok->produk->harga_jual ?? 0),
+                'jumlah_stok'  => (int) $stok->jumlah_stok,
+                'stok_minimum' => (int) $stok->stok_minimum,
+            ])
+            ->values()
+            ->all();
+    }
+
     public function render()
     {
         $lapakId = Auth::user()->lapak_id;
 
-        $baseQuery = Transaksi::where('lapak_id', $lapakId)->where('status', 'selesai');
+        $todayStart = now()->startOfDay()->toDateTimeString();
+        $d7Start    = now()->subDays(7)->startOfDay()->toDateTimeString();
+        $d15Start   = now()->subDays(15)->startOfDay()->toDateTimeString();
+        $d30Start   = now()->subDays(30)->startOfDay()->toDateTimeString();
 
-        $txHariIniIds = (clone $baseQuery)->whereDate('created_at', now()->today())->pluck('id');
-        $tx7HariIds   = (clone $baseQuery)->where('created_at', '>=', now()->subDays(7)->startOfDay())->pluck('id');
-        $tx15HariIds  = (clone $baseQuery)->where('created_at', '>=', now()->subDays(15)->startOfDay())->pluck('id');
-        $tx30HariIds  = (clone $baseQuery)->where('created_at', '>=', now()->subDays(30)->startOfDay())->pluck('id');
+        $cupStats = TransaksiDetail::query()
+            ->join('transaksis', 'transaksi_details.transaksi_id', '=', 'transaksis.id')
+            ->where('transaksis.lapak_id', $lapakId)
+            ->where('transaksis.status', 'selesai')
+            ->where('transaksis.created_at', '>=', $d30Start)
+            ->selectRaw('
+                COALESCE(SUM(CASE WHEN transaksis.created_at >= ? THEN transaksi_details.jumlah ELSE 0 END), 0) as cup_hari_ini,
+                COALESCE(SUM(CASE WHEN transaksis.created_at >= ? THEN transaksi_details.jumlah ELSE 0 END), 0) as cup_7_hari,
+                COALESCE(SUM(CASE WHEN transaksis.created_at >= ? THEN transaksi_details.jumlah ELSE 0 END), 0) as cup_15_hari,
+                COALESCE(SUM(transaksi_details.jumlah), 0) as cup_30_hari
+            ', [$todayStart, $d7Start, $d15Start])
+            ->first();
 
-        $cupHariIni = TransaksiDetail::whereIn('transaksi_id', $txHariIniIds)->sum('jumlah');
-        $cup7Hari   = TransaksiDetail::whereIn('transaksi_id', $tx7HariIds)->sum('jumlah');
-        $cup15Hari  = TransaksiDetail::whereIn('transaksi_id', $tx15HariIds)->sum('jumlah');
-        $cup30Hari  = TransaksiDetail::whereIn('transaksi_id', $tx30HariIds)->sum('jumlah');
-
-        $stokLapaks = StokLapak::with('produk')
-            ->where('lapak_id', $lapakId)
-            ->whereHas('produk', function ($q) {
-                $q->where('status', 'aktif')
-                    ->when($this->search, fn($s) => $s->where('nama_produk', 'like', '%' . $this->search . '%'))
-                    ->when($this->kategoriFilter, fn($k) => $k->where('kategori', $this->kategoriFilter));
-            })
-            ->get();
+        $stokMenu = $this->getStokMenuPayload($lapakId);
 
         $riwayatTransaksi = Transaksi::with(['details.produk', 'user'])
             ->where('lapak_id', $lapakId)
@@ -268,11 +332,11 @@ class KasirLapak extends Component
             ->get();
 
         return view('livewire.sales.kasir-lapak', [
-            'cupHariIni' => $cupHariIni,
-            'cup7Hari'   => $cup7Hari,
-            'cup15Hari'  => $cup15Hari,
-            'cup30Hari'  => $cup30Hari,
-            'stokLapaks' => $stokLapaks,
+            'cupHariIni' => (int) ($cupStats->cup_hari_ini ?? 0),
+            'cup7Hari'   => (int) ($cupStats->cup_7_hari ?? 0),
+            'cup15Hari'  => (int) ($cupStats->cup_15_hari ?? 0),
+            'cup30Hari'  => (int) ($cupStats->cup_30_hari ?? 0),
+            'stokMenu'   => $stokMenu,
             'riwayatTransaksi' => $riwayatTransaksi,
         ])->layout('layouts.app');
     }

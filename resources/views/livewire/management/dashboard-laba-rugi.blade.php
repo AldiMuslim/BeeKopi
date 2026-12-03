@@ -68,8 +68,7 @@
                             class="text-[11px] font-bold uppercase tracking-wider text-gray-400 group-hover:text-emerald-600">Total
                             Omzet Penjualan</span>
                         <span
-                            class="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded border border-emerald-200">Klik
-                            Detail 🔍</span>
+                            class="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded border border-emerald-200">Detail</span>
                     </div>
                     <span class="text-xl font-black text-emerald-600 block">
                         Rp {{ number_format($totalOmzet, 0, ',', '.') }}
@@ -89,8 +88,7 @@
                             class="text-[11px] font-bold uppercase tracking-wider text-gray-400 group-hover:text-rose-600">Belanja
                             Bahan Baku</span>
                         <span
-                            class="text-[10px] bg-rose-50 text-rose-700 font-bold px-1.5 py-0.5 rounded border border-rose-200">Klik
-                            Detail 🔍</span>
+                            class="text-[10px] bg-rose-50 text-rose-700 font-bold px-1.5 py-0.5 rounded border border-rose-200">Detail</span>
                     </div>
                     <span class="text-xl font-black text-rose-600 block">
                         Rp {{ number_format($totalBiayaBahan, 0, ',', '.') }}
@@ -106,8 +104,7 @@
                             class="text-[11px] font-bold uppercase tracking-wider text-gray-400 group-hover:text-amber-600">Operasional
                             Lapak</span>
                         <span
-                            class="text-[10px] bg-amber-50 text-amber-700 font-bold px-1.5 py-0.5 rounded border border-amber-200">Klik
-                            Detail 🔍</span>
+                            class="text-[10px] bg-amber-50 text-amber-700 font-bold px-1.5 py-0.5 rounded border border-amber-200">Detail</span>
                     </div>
                     <span class="text-xl font-black text-amber-600 block">
                         Rp {{ number_format($totalBiayaOperasional, 0, ',', '.') }}

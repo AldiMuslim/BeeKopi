@@ -21,18 +21,30 @@
             color 0.15s ease;
     }
 
-    /* Nuansa Warm Espresso & Crimson Red sesuai Logo Bee Kopi (Mode Terang) */
+    /* Nuansa Warm Espresso, Songket Emas & Crimson Red Bee Kopi (Mode Terang) */
     html:not(.dark) body,
-    html:not(.dark) .bg-gray-50 {
-        background-color: #faf7f5 !important;
+    html:not(.dark) .bg-gray-50.min-h-screen {
+        background-color: #f3ebe1 !important;
+        background-image:
+            radial-gradient(ellipse 65% 55% at 6% 0%, rgba(190, 24, 24, 0.15) 0%, transparent 68%),
+            radial-gradient(ellipse 60% 55% at 94% 10%, rgba(217, 119, 6, 0.17) 0%, transparent 66%),
+            radial-gradient(ellipse 70% 50% at 70% 96%, rgba(146, 64, 14, 0.13) 0%, transparent 68%),
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpolygon points='48,8 88,48 48,88 8,48' fill='%23d97706' fill-opacity='0.065' stroke='%23b45309' stroke-opacity='0.22' stroke-width='0.85'/%3E%3Cpath d='M48 0L96 48L48 96L0 48Z M0 22Q14 14 22 0 M74 0Q82 14 96 22 M96 74Q82 82 74 96 M22 96Q14 82 0 74' fill='none' stroke='%235c2d16' stroke-opacity='0.18' stroke-width='0.95'/%3E%3Cpath d='M0 12Q8 8 12 0 M84 0Q88 8 96 12 M96 84Q88 88 84 96 M12 96Q8 88 0 84' fill='none' stroke='%23b91c1c' stroke-opacity='0.20' stroke-width='0.9'/%3E%3Cpath d='M48 15Q54 22 48 28Q42 22 48 15 M81 48Q74 54 68 48Q74 42 81 48 M48 81Q42 74 48 68Q54 74 48 81 M15 48Q22 42 28 48Q22 54 15 48' fill='%23b91c1c' fill-opacity='0.08' stroke='%23b91c1c' stroke-opacity='0.22' stroke-width='0.8'/%3E%3Ccircle cx='48' cy='48' r='15.5' fill='none' stroke='%23b45309' stroke-opacity='0.22' stroke-width='0.8' stroke-dasharray='2 2.5'/%3E%3Cg transform='translate(48 48) rotate(-25)' fill='%2378350f' fill-opacity='0.09' stroke='%235c2d16' stroke-opacity='0.30' stroke-width='1'%3E%3Cellipse cx='0' cy='0' rx='6.8' ry='10'/%3E%3Cpath d='M0 -8.8Q2.8 -3 0 0T0 8.8' fill='none'/%3E%3C/g%3E%3Cg fill='%23b45309' fill-opacity='0.30'%3E%3Ccircle cx='48' cy='0' r='1.7'/%3E%3Ccircle cx='96' cy='48' r='1.7'/%3E%3Ccircle cx='48' cy='96' r='1.7'/%3E%3Ccircle cx='0' cy='48' r='1.7'/%3E%3Ccircle cx='0' cy='0' r='2.2'/%3E%3Ccircle cx='96' cy='0' r='2.2'/%3E%3Ccircle cx='0' cy='96' r='2.2'/%3E%3Ccircle cx='96' cy='96' r='2.2'/%3E%3C/g%3E%3C/svg%3E") !important;
+        background-size: 100% 100%, 100% 100%, 100% 100%, 96px 96px !important;
+        background-attachment: fixed !important;
+    }
+
+    html:not(.dark) .bg-gray-50:not(.min-h-screen) {
+        background-color: #f8f5f2 !important;
+        background-image: none !important;
     }
 
     html:not(.dark) .bg-gray-100 {
-        background-color: #f3ece8 !important;
+        background-color: #e3d4c8 !important;
     }
 
     html:not(.dark) .border-gray-100 {
-        border-color: #ebe2dc !important;
+        border-color: #dfd0c4 !important;
     }
 
     /* Selaraskan Aksen Brand Utama di Seluruh Modul dengan Merah Bee Kopi (#c81010) */
@@ -71,11 +83,33 @@
         font-variant-numeric: tabular-nums;
     }
 
-    /* Override otomatis latar belakang utama & kartu pada Mode Gelap */
+    /* Override otomatis latar belakang utama & kartu pada Mode Gelap (Songket Hitam-Emas) */
     html.dark body,
-    html.dark .bg-gray-50 {
-        background-color: #0f172a !important; /* slate-900 */
-        color: #f1f5f9;
+    html.dark .bg-gray-50.min-h-screen {
+        background-color: #090b10 !important;
+        background-image:
+            radial-gradient(ellipse 65% 50% at 8% 0%, rgba(220, 38, 38, 0.22) 0%, transparent 65%),
+            radial-gradient(ellipse 60% 50% at 92% 95%, rgba(234, 179, 8, 0.14) 0%, transparent 60%),
+            radial-gradient(ellipse 50% 40% at 50% 45%, rgba(30, 41, 59, 0.35) 0%, transparent 70%),
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpolygon points='48,8 88,48 48,88 8,48' fill='%23eab308' fill-opacity='0.045' stroke='%23f59e0b' stroke-opacity='0.20' stroke-width='0.85'/%3E%3Cpath d='M48 0L96 48L48 96L0 48Z M0 22Q14 14 22 0 M74 0Q82 14 96 22 M96 74Q82 82 74 96 M22 96Q14 82 0 74' fill='none' stroke='%23d97706' stroke-opacity='0.18' stroke-width='0.95'/%3E%3Cpath d='M0 12Q8 8 12 0 M84 0Q88 8 96 12 M96 84Q88 88 84 96 M12 96Q8 88 0 84' fill='none' stroke='%23ef4444' stroke-opacity='0.20' stroke-width='0.9'/%3E%3Cpath d='M48 15Q54 22 48 28Q42 22 48 15 M81 48Q74 54 68 48Q74 42 81 48 M48 81Q42 74 48 68Q54 74 48 81 M15 48Q22 42 28 48Q22 54 15 48' fill='%23ef4444' fill-opacity='0.08' stroke='%23ef4444' stroke-opacity='0.20' stroke-width='0.8'/%3E%3Ccircle cx='48' cy='48' r='15.5' fill='none' stroke='%23fbbf24' stroke-opacity='0.22' stroke-width='0.8' stroke-dasharray='2 2.5'/%3E%3Cg transform='translate(48 48) rotate(-25)' fill='%23f59e0b' fill-opacity='0.08' stroke='%23fbbf24' stroke-opacity='0.28' stroke-width='1'%3E%3Cellipse cx='0' cy='0' rx='6.8' ry='10'/%3E%3Cpath d='M0 -8.8Q2.8 -3 0 0T0 8.8' fill='none'/%3E%3C/g%3E%3Cg fill='%23fbbf24' fill-opacity='0.30'%3E%3Ccircle cx='48' cy='0' r='1.7'/%3E%3Ccircle cx='96' cy='48' r='1.7'/%3E%3Ccircle cx='48' cy='96' r='1.7'/%3E%3Ccircle cx='0' cy='48' r='1.7'/%3E%3Ccircle cx='0' cy='0' r='2.2'/%3E%3Ccircle cx='96' cy='0' r='2.2'/%3E%3Ccircle cx='0' cy='96' r='2.2'/%3E%3Ccircle cx='96' cy='96' r='2.2'/%3E%3C/g%3E%3C/svg%3E") !important;
+        background-size: 100% 100%, 100% 100%, 100% 100%, 96px 96px !important;
+        background-attachment: fixed !important;
+        color: #f8fafc;
+    }
+
+    html.dark .bg-gray-50:not(.min-h-screen) {
+        background-color: #0f172a !important; /* solid slate-900 untuk header tabel & elemen */
+        background-image: none !important;
+    }
+
+    html.dark .dark\:bg-rose-950 {
+        background-color: #4c0519 !important;
+    }
+    html.dark .dark\:bg-emerald-950 {
+        background-color: #022c22 !important;
+    }
+    html.dark .dark\:bg-amber-950 {
+        background-color: #451a03 !important;
     }
 
     html.dark .bg-white {
@@ -85,8 +119,14 @@
 
     html.dark .bg-gray-50\/50,
     html.dark .bg-gray-50\/60,
+    html.dark .bg-gray-50\/70,
+    html.dark .bg-gray-50\/80,
     html.dark .bg-gray-50\/30,
-    html.dark .bg-gray-100 {
+    html.dark .bg-gray-100:not(.dark\:bg-slate-900),
+    html.dark .bg-gray-200,
+    html.dark .bg-gray-200\/70,
+    html.dark .bg-gray-300,
+    html.dark .disabled\:bg-gray-100:disabled {
         background-color: #334155 !important; /* slate-700 */
     }
 
@@ -101,7 +141,10 @@
         color: #cbd5e1 !important; /* slate-300 */
     }
 
-    html.dark .text-gray-500,
+    html.dark .text-gray-500 {
+        color: #cbd5e1 !important; /* slate-300 */
+    }
+
     html.dark .text-gray-400 {
         color: #94a3b8 !important; /* slate-400 */
     }
@@ -137,47 +180,98 @@
     html.dark .bg-amber-50,
     html.dark .bg-amber-50\/50,
     html.dark .bg-amber-50\/60,
-    html.dark .bg-amber-50\/70 {
-        background-color: rgba(217, 119, 6, 0.15) !important;
-        border-color: rgba(217, 119, 6, 0.35) !important;
+    html.dark .bg-amber-50\/70,
+    html.dark .bg-amber-50\/80,
+    html.dark .bg-amber-100 {
+        background-color: rgba(217, 119, 6, 0.16) !important;
+        border-color: rgba(217, 119, 6, 0.4) !important;
     }
+    html.dark .border-amber-100,
+    html.dark .border-amber-200 {
+        border-color: rgba(217, 119, 6, 0.4) !important;
+    }
+    html.dark .text-amber-900,
     html.dark .text-amber-800,
     html.dark .text-amber-700 {
         color: #fbbf24 !important;
     }
 
-    html.dark .bg-emerald-50 {
-        background-color: rgba(16, 185, 129, 0.15) !important;
-        border-color: rgba(16, 185, 129, 0.35) !important;
+    html.dark .bg-emerald-50,
+    html.dark .bg-emerald-50\/50,
+    html.dark .bg-emerald-50\/70,
+    html.dark .bg-emerald-100,
+    html.dark .bg-emerald-200\/60 {
+        background-color: rgba(16, 185, 129, 0.16) !important;
+        border-color: rgba(16, 185, 129, 0.4) !important;
     }
+    html.dark .border-emerald-100,
+    html.dark .border-emerald-200 {
+        border-color: rgba(16, 185, 129, 0.4) !important;
+    }
+    html.dark .text-emerald-900,
     html.dark .text-emerald-800,
-    html.dark .text-emerald-700 {
+    html.dark .text-emerald-700,
+    html.dark .text-emerald-600 {
         color: #34d399 !important;
     }
 
     html.dark .bg-rose-50,
     html.dark .bg-rose-50\/30,
-    html.dark .bg-rose-50\/50 {
-        background-color: rgba(244, 63, 94, 0.15) !important;
-        border-color: rgba(244, 63, 94, 0.35) !important;
+    html.dark .bg-rose-50\/50,
+    html.dark .bg-rose-100 {
+        background-color: rgba(244, 63, 94, 0.16) !important;
+        border-color: rgba(244, 63, 94, 0.4) !important;
     }
+    html.dark .border-rose-100,
+    html.dark .border-rose-200 {
+        border-color: rgba(244, 63, 94, 0.4) !important;
+    }
+    html.dark .text-rose-900,
     html.dark .text-rose-800,
-    html.dark .text-rose-700 {
+    html.dark .text-rose-700,
+    html.dark .text-rose-600 {
         color: #fb7185 !important;
     }
 
-    html.dark .bg-blue-50 {
-        background-color: rgba(59, 130, 246, 0.15) !important;
-        border-color: rgba(59, 130, 246, 0.35) !important;
+    html.dark .bg-blue-50,
+    html.dark .bg-blue-50\/50,
+    html.dark .bg-blue-50\/70,
+    html.dark .bg-blue-100,
+    html.dark .bg-blue-200\/60 {
+        background-color: rgba(59, 130, 246, 0.16) !important;
+        border-color: rgba(59, 130, 246, 0.4) !important;
     }
+    html.dark .border-blue-100,
+    html.dark .border-blue-200 {
+        border-color: rgba(59, 130, 246, 0.4) !important;
+    }
+    html.dark .text-blue-900,
     html.dark .text-blue-800,
-    html.dark .text-blue-700 {
+    html.dark .text-blue-700,
+    html.dark .text-blue-600 {
         color: #60a5fa !important;
+    }
+
+    html.dark .bg-purple-50,
+    html.dark .bg-purple-100 {
+        background-color: rgba(168, 85, 247, 0.16) !important;
+        border-color: rgba(168, 85, 247, 0.4) !important;
+    }
+    html.dark .border-purple-200 {
+        border-color: rgba(168, 85, 247, 0.4) !important;
+    }
+    html.dark .text-purple-800,
+    html.dark .text-purple-700,
+    html.dark .text-purple-600 {
+        color: #c084fc !important;
     }
 
     html.dark .hover\:bg-gray-50:hover,
     html.dark .hover\:bg-gray-50\/50:hover,
-    html.dark .hover\:bg-gray-50\/60:hover {
-        background-color: rgba(51, 65, 85, 0.5) !important;
+    html.dark .hover\:bg-gray-50\/60:hover,
+    html.dark .hover\:bg-gray-100:hover,
+    html.dark .hover\:bg-gray-200:hover,
+    html.dark .hover\:bg-gray-300:hover {
+        background-color: rgba(51, 65, 85, 0.6) !important;
     }
 }

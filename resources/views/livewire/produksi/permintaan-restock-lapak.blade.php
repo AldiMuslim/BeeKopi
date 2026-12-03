@@ -42,23 +42,8 @@
                 </a>
             </div>
 
-            <!-- Flash Alert -->
-            @if (session()->has('message'))
-                <div
-                    class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-xl font-semibold flex justify-between items-center shadow-sm">
-                    <span>{{ session('message') }}</span>
-                    <button type="button" onclick="this.parentElement.remove()"
-                        class="text-emerald-900 font-bold">&times;</button>
-                </div>
-            @endif
-            @if (session()->has('error'))
-                <div
-                    class="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-semibold flex justify-between items-center shadow-sm">
-                    <span>{{ session('error') }}</span>
-                    <button type="button" onclick="this.parentElement.remove()"
-                        class="text-rose-900 font-bold">&times;</button>
-                </div>
-            @endif
+            <!-- Toast Notification Bridge -->
+            <x-flash-toast />
 
             <!-- Section 1: Top Stat Cards -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -352,8 +337,7 @@
                                                 cup</span>
                                             @if ($selectedRequest->status === 'pending')
                                                 @if ($isReady)
-                                                    <span class="text-[9px] text-emerald-600 font-bold">Stok Cukup
-                                                        ✓</span>
+                                                    <span class="text-[9px] text-emerald-600 font-bold">Stok Cukup</span>
                                                 @else
                                                     <span class="text-[9px] text-rose-600 font-bold block">
                                                         Stok Defisit (Kurang {{ $qty - $stokPusatSekarang }} Cup)!
@@ -400,8 +384,12 @@
                         <!-- Action Buttons Gudang -->
                         <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-gray-100">
                             <button wire:click="openSuratJalan({{ $selectedRequest->id }})"
-                                class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition">
-                                📄 Cetak Surat Jalan
+                                class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition inline-flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                <span>Cetak Surat Jalan</span>
                             </button>
 
                             <div class="flex gap-2">
@@ -533,8 +521,12 @@
                             <button type="button" wire:click="$set('showSuratJalan', false)"
                                 class="px-4 py-2 bg-gray-200 text-gray-700 rounded-xl font-bold hover:bg-gray-300 transition">Batal</button>
                             <button onclick="window.print()"
-                                class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl transition shadow-sm">
-                                🖨️ Cetak Dokumen
+                                class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl transition shadow-sm inline-flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                                </svg>
+                                <span>Cetak Dokumen</span>
                             </button>
                         </div>
                     </div>
