@@ -37,7 +37,7 @@
                                         <span class="text-gray-400 text-[11px]">•
                                             {{ \Carbon\Carbon::parse($dst->tanggal)->format('d M Y') }}</span>
                                         <span
-                                            class="px-2 py-0.5 bg-amber-100 text-amber-800 font-bold text-[10px] rounded animate-pulse">Dalam
+                                            class="px-2 py-0.5 bg-amber-100 text-amber-800 font-bold text-[10px] rounded">Dalam
                                             Transit</span>
                                     </div>
 

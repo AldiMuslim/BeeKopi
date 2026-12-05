@@ -148,7 +148,7 @@
                                 </span>
                             @elseif ($this->selisihCup > 0)
                                 <span
-                                    class="px-2.5 py-1 bg-rose-100 text-rose-800 font-black rounded-lg text-xs animate-pulse">
+                                    class="px-2.5 py-1 bg-rose-100 text-rose-800 font-black rounded-lg text-xs">
                                     Ada Selisih {{ $this->selisihCup }} Cup
                                 </span>
                             @else

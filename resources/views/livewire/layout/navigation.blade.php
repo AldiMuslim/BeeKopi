@@ -30,7 +30,7 @@
         }
     }
 }" @theme-changed.window="dark = $event.detail.dark"
-    class="sticky top-0 z-40 bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 shadow-xs">
+    class="sticky top-0 z-40 bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 shadow-xs transform-gpu">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-16 gap-3">
             <!-- Left: Brand & Role Navigation -->

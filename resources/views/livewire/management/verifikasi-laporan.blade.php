@@ -111,7 +111,7 @@
                                         @elseif ($lap->status === 'rejected')
                                             <span class="px-2.5 py-0.5 bg-rose-100 text-rose-800 font-bold rounded-full text-[10px]">Ditolak</span>
                                         @else
-                                            <span class="px-2.5 py-0.5 bg-amber-100 text-amber-800 font-bold rounded-full text-[10px] animate-pulse">Pending</span>
+                                            <span class="px-2.5 py-0.5 bg-amber-100 text-amber-800 font-bold rounded-full text-[10px]">Pending</span>
                                         @endif
                                     </td>
                                     <td class="py-3 px-4 text-center whitespace-nowrap">
@@ -221,7 +221,7 @@
 
                                 <!-- WARNING BOX JIKA ADA SELISIH HILANG / UNACCOUNTED -->
                                 @if ($selisihUnaccounted < 0)
-                                    <div class="p-2.5 bg-rose-50 border border-rose-200 rounded-lg text-rose-800 flex items-center justify-between font-bold text-[11px] animate-pulse">
+                                    <div class="p-2.5 bg-rose-50 border border-rose-200 rounded-lg text-rose-800 flex items-center justify-between font-bold text-[11px]">
                                         <span>Terdeteksi Selisih Cup Hilang (Unaccounted):</span>
                                         <span class="text-rose-700 font-black text-xs">{{ abs($selisihUnaccounted) }} Cup Tidak Cocok</span>
                                     </div>

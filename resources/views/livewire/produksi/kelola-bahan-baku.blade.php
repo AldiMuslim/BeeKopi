@@ -152,7 +152,7 @@
                                                 Habis</span>
                                         @elseif ($isMenipis)
                                             <span
-                                                class="px-2.5 py-0.5 bg-amber-100 text-amber-800 font-bold rounded-full text-[10px] animate-pulse">Stok
+                                                class="px-2.5 py-0.5 bg-amber-100 text-amber-800 font-bold rounded-full text-[10px]">Stok
                                                 Menipis</span>
                                         @else
                                             <span
