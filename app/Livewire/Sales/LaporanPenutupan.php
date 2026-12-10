@@ -19,6 +19,12 @@ class LaporanPenutupan extends Component
 {
     public $tanggal;
     public $isLocked = false;
+    public $isRejected = false;
+    public $catatanPenolakan = '';
+    public $oldMinumGratisTotalCup = 0;
+    public $oldGratisPerProduk = [];
+    public $oldStokRusakTotalCup = 0;
+    public $oldRusakPerProduk = [];
 
     // Opname fisik per produk (sisa_fisik_per_produk permanen mengikuti stok sistem lapak)
     #[Locked]
@@ -74,16 +80,45 @@ class LaporanPenutupan extends Component
             ->first();
 
         if ($laporan) {
-            $this->isLocked = true;
+            $this->isRejected = $laporan->status === 'rejected';
+            $this->isLocked = !$this->isRejected;
+            $this->catatanPenolakan = $laporan->catatan_management ?? '';
             $this->uang_makan = $laporan->uang_makan;
             $this->alasan_stok_rusak = $laporan->alasan_stok_rusak;
             $this->minum_gratis_orang = (int) ($laporan->minum_gratis_orang ?? 0);
             $this->minum_gratis_penerima = $laporan->minum_gratis_penerima ?? '';
 
+            if ($laporan->rusak_per_produk) {
+                $decodedRusak = json_decode($laporan->rusak_per_produk, true);
+                if (is_array($decodedRusak)) {
+                    foreach ($decodedRusak as $rPid => $rQty) {
+                        $this->rusak_per_produk[(int) $rPid] = max(0, (int) $rQty);
+                    }
+                    if ($this->isRejected) {
+                        $this->oldRusakPerProduk = array_filter(
+                            array_map('intval', $decodedRusak),
+                            fn($qty) => $qty > 0
+                        );
+                        $this->oldStokRusakTotalCup = array_sum($this->oldRusakPerProduk);
+                    }
+                }
+            }
+
             if ($laporan->minum_gratis_items) {
                 $decodedGratis = json_decode($laporan->minum_gratis_items, true);
                 if (is_array($decodedGratis)) {
                     $this->minum_gratis_items = $decodedGratis;
+                    if ($this->isRejected) {
+                        $this->oldMinumGratisTotalCup = array_sum(array_map(fn($item) => max(0, (int) ($item['jumlah_cup'] ?? 0)), $decodedGratis));
+                        $this->oldGratisPerProduk = [];
+                        foreach ($decodedGratis as $oldItem) {
+                            $oldPid = (int) ($oldItem['produk_id'] ?? 0);
+                            $oldQty = max(0, (int) ($oldItem['jumlah_cup'] ?? 0));
+                            if ($oldPid > 0 && $oldQty > 0) {
+                                $this->oldGratisPerProduk[$oldPid] = ($this->oldGratisPerProduk[$oldPid] ?? 0) + $oldQty;
+                            }
+                        }
+                    }
                 }
             }
 
@@ -191,7 +226,29 @@ class LaporanPenutupan extends Component
 
     public function getSisaStokFisikTotalProperty()
     {
-        return max(0, $this->stokSistemTotal - $this->stokRusakTotal - $this->minumGratisTotalCup);
+        if ($this->isLocked) {
+            return $this->stokSistemTotal;
+        }
+        $deltaRusak = $this->stokRusakTotal - $this->oldStokRusakTotalCup;
+        $deltaGratis = $this->minumGratisTotalCup - $this->oldMinumGratisTotalCup;
+        return max(0, $this->stokSistemTotal - $deltaRusak - $deltaGratis);
+    }
+
+    public function getSisaTampilPerProduk(int $produkId, int $stokSistemProduk): int
+    {
+        if ($this->isLocked) {
+            return $stokSistemProduk;
+        }
+        $deltaRusak = max(0, (int) ($this->rusak_per_produk[$produkId] ?? 0)) - (int) ($this->oldRusakPerProduk[$produkId] ?? 0);
+        $newGratis = 0;
+        foreach ($this->minum_gratis_items as $item) {
+            if ((int) ($item['produk_id'] ?? 0) === $produkId) {
+                $newGratis += max(0, (int) ($item['jumlah_cup'] ?? 0));
+            }
+        }
+        $oldGratis = (int) ($this->oldGratisPerProduk[$produkId] ?? 0);
+
+        return max(0, $stokSistemProduk - $deltaRusak - ($newGratis - $oldGratis));
     }
 
     public function getStokRusakTotalProperty()
@@ -247,7 +304,10 @@ class LaporanPenutupan extends Component
 
     public function getSelisihCupProperty()
     {
-        $stokSistem = $this->stokSistemTotal;
+        if ($this->isLocked) {
+            return 0;
+        }
+        $stokSistem = $this->stokSistemTotal + $this->oldMinumGratisTotalCup + $this->oldStokRusakTotalCup;
         $sisaFisik = $this->sisaStokFisikTotal;
         $stokRusak = $this->stokRusakTotal;
         $minumGratis = $this->minumGratisTotalCup;
@@ -320,12 +380,14 @@ class LaporanPenutupan extends Component
 
         $allProdukIds = array_unique(array_merge(
             array_filter(array_column($this->minum_gratis_items, 'produk_id')),
-            array_keys($rusakPerProduk)
+            array_keys($rusakPerProduk),
+            array_keys($this->oldGratisPerProduk),
+            array_keys($this->oldRusakPerProduk)
         ));
         $produkNames = Produk::whereIn('id', $allProdukIds)->pluck('nama_produk', 'id');
 
         $itemsFinal = [];
-        $potonganStokPerProduk = $rusakPerProduk;
+        $newGratisPerProduk = [];
         $ringkasanPenerima = [];
 
         foreach ($this->minum_gratis_items as $item) {
@@ -343,11 +405,10 @@ class LaporanPenutupan extends Component
                 'jumlah_cup'  => $qty,
             ];
 
-            $potonganStokPerProduk[$pId] = ($potonganStokPerProduk[$pId] ?? 0) + $qty;
+            $newGratisPerProduk[$pId] = ($newGratisPerProduk[$pId] ?? 0) + $qty;
             $ringkasanPenerima[] = "{$nama} ({$alasan}) - {$namaProduk} ({$qty} cup)";
         }
 
-        ksort($potonganStokPerProduk);
         $minumGratisTotalCup = array_sum(array_column($itemsFinal, 'jumlah_cup'));
         $jumlahOrang = count($itemsFinal);
         $penerimaText = $jumlahOrang > 0 ? implode('; ', $ringkasanPenerima) : null;
@@ -355,14 +416,14 @@ class LaporanPenutupan extends Component
         try {
             DB::transaction(function () use (
                 $lapakId,
-                $sisaFisikTotal,
                 $stokRusakTotal,
                 $stokSistemTotal,
                 $minumGratisTotalCup,
                 $jumlahOrang,
                 $penerimaText,
                 $itemsFinal,
-                $potonganStokPerProduk,
+                $rusakPerProduk,
+                $newGratisPerProduk,
                 $produkNames,
                 $selisihCup
             ) {
@@ -371,52 +432,127 @@ class LaporanPenutupan extends Component
                     ->lockForUpdate()
                     ->first();
 
-                if ($laporanAda) {
+                if ($laporanAda && $laporanAda->status !== 'rejected') {
                     throw new \Exception('Laporan penutupan untuk hari ini sudah pernah dikirim.');
                 }
 
-                // Potong stok lapak per produk secara atomik (gabungan stok rusak + minum gratis)
-                foreach ($potonganStokPerProduk as $pId => $qty) {
+                $isRevision = $laporanAda && $laporanAda->status === 'rejected';
+                $oldGratisPerProduk = [];
+                $oldRusakPerProduk = [];
+                if ($isRevision) {
+                    if ($laporanAda->minum_gratis_items) {
+                        foreach (json_decode($laporanAda->minum_gratis_items, true) ?: [] as $oldItem) {
+                            $oldPid = (int) ($oldItem['produk_id'] ?? 0);
+                            $oldQty = (int) ($oldItem['jumlah_cup'] ?? 0);
+                            if ($oldPid > 0 && $oldQty > 0) {
+                                $oldGratisPerProduk[$oldPid] = ($oldGratisPerProduk[$oldPid] ?? 0) + $oldQty;
+                            }
+                        }
+                    }
+                    if ($laporanAda->rusak_per_produk) {
+                        foreach (json_decode($laporanAda->rusak_per_produk, true) ?: [] as $rPid => $rQty) {
+                            $rQtyInt = max(0, (int) $rQty);
+                            if ((int) $rPid > 0 && $rQtyInt > 0) {
+                                $oldRusakPerProduk[(int) $rPid] = $rQtyInt;
+                            }
+                        }
+                    }
+                }
+
+                // Hitung delta stok per produk agar revisi tidak memotong stok dua kali & mengembalikan selisih jika dikurangi
+                $semuaPid = array_unique(array_merge(
+                    array_keys($rusakPerProduk),
+                    array_keys($oldRusakPerProduk),
+                    array_keys($newGratisPerProduk),
+                    array_keys($oldGratisPerProduk)
+                ));
+                sort($semuaPid);
+
+                $netDeltaTotal = 0;
+                foreach ($semuaPid as $pId) {
+                    $delta = ($newGratisPerProduk[$pId] ?? 0) - ($oldGratisPerProduk[$pId] ?? 0)
+                        + ($rusakPerProduk[$pId] ?? 0) - ($oldRusakPerProduk[$pId] ?? 0);
+                    $netDeltaTotal += $delta;
+
+                    if ($delta === 0) {
+                        continue;
+                    }
+
                     $stokLapak = StokLapak::where('lapak_id', $lapakId)
                         ->where('produk_id', $pId)
                         ->lockForUpdate()
                         ->first();
 
                     $namaProduk = $produkNames[$pId] ?? "Produk #{$pId}";
-                    if (!$stokLapak || $stokLapak->jumlah_stok < $qty) {
-                        $tersedia = $stokLapak ? $stokLapak->jumlah_stok : 0;
-                        throw new \Exception("Stok {$namaProduk} di lapak tidak mencukupi untuk pemotongan stok rusak/minum gratis (Dibutuhkan: {$qty} cup, Tersedia: {$tersedia} cup).");
+                    if ($delta > 0) {
+                        if (!$stokLapak || $stokLapak->jumlah_stok < $delta) {
+                            $tersedia = $stokLapak ? $stokLapak->jumlah_stok : 0;
+                            throw new \Exception("Stok {$namaProduk} di lapak tidak mencukupi untuk pemotongan stok rusak/minum gratis (Dibutuhkan: {$delta} cup, Tersedia: {$tersedia} cup).");
+                        }
+                        $stokLapak->decrement('jumlah_stok', $delta);
+                    } elseif ($stokLapak) {
+                        $stokLapak->increment('jumlah_stok', abs($delta));
                     }
-
-                    $stokLapak->decrement('jumlah_stok', $qty);
                 }
 
-                $totalStokAwal = $stokSistemTotal + $this->total_cup_sistem;
-                $sisaAkhirShift = max(0, $stokSistemTotal - $stokRusakTotal - $minumGratisTotalCup);
-                $totalTerjualFisik = max(0, $totalStokAwal - $sisaAkhirShift - $stokRusakTotal - $minumGratisTotalCup);
+                if ($isRevision) {
+                    $totalStokAwal = (int) $laporanAda->stok_awal;
+                    $stokRusakTotalFinal = $laporanAda->rusak_per_produk !== null
+                        ? $stokRusakTotal
+                        : ((int) $laporanAda->stok_rusak_cup + $stokRusakTotal);
+                    $sisaAkhirShift = max(0, $stokSistemTotal - $netDeltaTotal);
+                    $totalTerjualFisik = max(0, $totalStokAwal - $sisaAkhirShift - $stokRusakTotalFinal - $minumGratisTotalCup);
 
-                LaporanLapak::create([
-                    'lapak_id'               => $lapakId,
-                    'user_id'                => Auth::id(),
-                    'tanggal'                => $this->tanggal,
-                    'stok_awal'              => $totalStokAwal,
-                    'sisa_stok_fisik'        => $sisaAkhirShift,
-                    'total_terjual_sistem'   => $this->total_cup_sistem,
-                    'total_terjual_fisik'    => $totalTerjualFisik,
-                    'stok_rusak_cup'         => $stokRusakTotal,
-                    'alasan_stok_rusak'      => $this->alasan_stok_rusak,
-                    'omzet_tunai'            => $this->omzet_tunai,
-                    'omzet_qris'             => $this->omzet_qris,
-                    'uang_makan'             => $this->uang_makan,
-                    'jatah_minum_cup'        => $minumGratisTotalCup,
-                    'minum_gratis_orang'     => $jumlahOrang,
-                    'minum_gratis_penerima'  => $penerimaText,
-                    'minum_gratis_items'     => json_encode($itemsFinal),
-                    'pengeluaran_lain'       => $this->pengeluaranLainTotal,
-                    'keterangan_pengeluaran' => json_encode($this->item_pengeluaran),
-                    'setoran_bersih'         => $this->setoranBersih,
-                    'status'                 => 'pending',
-                ]);
+                    $laporanAda->update([
+                        'user_id'                => Auth::id(),
+                        'sisa_stok_fisik'        => $sisaAkhirShift,
+                        'total_terjual_sistem'   => $this->total_cup_sistem,
+                        'total_terjual_fisik'    => $totalTerjualFisik,
+                        'stok_rusak_cup'         => $stokRusakTotalFinal,
+                        'rusak_per_produk'       => json_encode($rusakPerProduk),
+                        'alasan_stok_rusak'      => $this->alasan_stok_rusak,
+                        'omzet_tunai'            => $this->omzet_tunai,
+                        'omzet_qris'             => $this->omzet_qris,
+                        'uang_makan'             => $this->uang_makan,
+                        'jatah_minum_cup'        => $minumGratisTotalCup,
+                        'minum_gratis_orang'     => $jumlahOrang,
+                        'minum_gratis_penerima'  => $penerimaText,
+                        'minum_gratis_items'     => json_encode($itemsFinal),
+                        'pengeluaran_lain'       => $this->pengeluaranLainTotal,
+                        'keterangan_pengeluaran' => json_encode($this->item_pengeluaran),
+                        'setoran_bersih'         => $this->setoranBersih,
+                        'status'                 => 'pending',
+                        'catatan_management'     => null,
+                    ]);
+                } else {
+                    $totalStokAwal = $stokSistemTotal + $this->total_cup_sistem;
+                    $sisaAkhirShift = max(0, $stokSistemTotal - $stokRusakTotal - $minumGratisTotalCup);
+                    $totalTerjualFisik = max(0, $totalStokAwal - $sisaAkhirShift - $stokRusakTotal - $minumGratisTotalCup);
+
+                    LaporanLapak::create([
+                        'lapak_id'               => $lapakId,
+                        'user_id'                => Auth::id(),
+                        'tanggal'                => $this->tanggal,
+                        'stok_awal'              => $totalStokAwal,
+                        'sisa_stok_fisik'        => $sisaAkhirShift,
+                        'total_terjual_sistem'   => $this->total_cup_sistem,
+                        'total_terjual_fisik'    => $totalTerjualFisik,
+                        'stok_rusak_cup'         => $stokRusakTotal,
+                        'rusak_per_produk'       => json_encode($rusakPerProduk),
+                        'alasan_stok_rusak'      => $this->alasan_stok_rusak,
+                        'omzet_tunai'            => $this->omzet_tunai,
+                        'omzet_qris'             => $this->omzet_qris,
+                        'uang_makan'             => $this->uang_makan,
+                        'jatah_minum_cup'        => $minumGratisTotalCup,
+                        'minum_gratis_orang'     => $jumlahOrang,
+                        'minum_gratis_penerima'  => $penerimaText,
+                        'minum_gratis_items'     => json_encode($itemsFinal),
+                        'pengeluaran_lain'       => $this->pengeluaranLainTotal,
+                        'keterangan_pengeluaran' => json_encode($this->item_pengeluaran),
+                        'setoran_bersih'         => $this->setoranBersih,
+                        'status'                 => 'pending',
+                    ]);
+                }
 
                 $namaLapak = Lapak::find($lapakId)->nama_lapak ?? "Lapak #{$lapakId}";
                 $infoGratis = $minumGratisTotalCup > 0
@@ -428,7 +564,7 @@ class LaporanPenutupan extends Component
                 $infoAnomali = ($selisihCup !== 0 ? " | selisih {$selisihCup} cup" : '') . $infoRusak;
 
                 $this->catatAudit(
-                    'Laporan Penutupan Shift Lapak',
+                    $isRevision ? 'Revisi Laporan Penutupan Shift Lapak' : 'Laporan Penutupan Shift Lapak',
                     "{$namaLapak} tanggal {$this->tanggal} - Setoran Bersih Rp "
                     . number_format($this->setoranBersih, 0, ',', '.')
                     . $infoGratis
@@ -438,8 +574,14 @@ class LaporanPenutupan extends Component
 
             $this->minum_gratis_items = $itemsFinal;
             $this->minum_gratis_penerima = $penerimaText ?? '';
+            $this->oldMinumGratisTotalCup = 0;
+            $this->oldGratisPerProduk = [];
+            $this->oldStokRusakTotalCup = 0;
+            $this->oldRusakPerProduk = [];
+            $this->isRejected = false;
+            $this->catatanPenolakan = '';
             $this->isLocked = true;
-            session()->flash('message', 'Laporan penutupan berhasil dikirim ke Management dan stok rusak/minum gratis telah dipotong!');
+            session()->flash('message', 'Laporan penutupan berhasil dikirim ke Management dan stok telah disesuaikan!');
         } catch (\Exception $e) {
             if (str_contains($e->getMessage(), 'sudah pernah dikirim')) {
                 $this->isLocked = true;

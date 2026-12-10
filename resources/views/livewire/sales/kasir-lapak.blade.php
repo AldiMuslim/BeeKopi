@@ -101,6 +101,8 @@
                 metode: 'tunai',
                 bayarTunai: '',
                 bayarQris: '',
+                activeSplitField: 'bayarTunai',
+                isMobile: window.innerWidth < 1024,
                 processing: false,
                 notify(type, message) {
                     window.dispatchEvent(new CustomEvent('toast', { detail: { type, message } }));
@@ -125,8 +127,48 @@
                 get totalHarga() {
                     return this.cartItems.reduce((sum, i) => sum + i.subtotal, 0);
                 },
+                get nominalTunai() {
+                    return Math.max(0, parseInt(this.bayarTunai || 0, 10) || 0);
+                },
+                get nominalQris() {
+                    return Math.max(0, parseInt(this.bayarQris || 0, 10) || 0);
+                },
                 get totalSplitBayar() {
-                    return (parseInt(this.bayarTunai || 0, 10) || 0) + (parseInt(this.bayarQris || 0, 10) || 0);
+                    return this.nominalTunai + this.nominalQris;
+                },
+                appendZeros(field) {
+                    const current = String(this[field] ?? '').replace(/\D/g, '');
+                    if (!current || current === '0') return;
+                    this[field] = current + '000';
+                },
+                keypadInput(val) {
+                    const field = this.activeSplitField || 'bayarTunai';
+                    const current = String(this[field] ?? '').replace(/\D/g, '');
+                    if (val === 'backspace') {
+                        this[field] = current.slice(0, -1);
+                        return;
+                    }
+                    if (val === 'clear') {
+                        this[field] = '';
+                        return;
+                    }
+                    if (!current || current === '0') {
+                        if (val === '0' || val === '00' || val === '000') {
+                            this[field] = '';
+                            return;
+                        }
+                        this[field] = val;
+                        return;
+                    }
+                    this[field] = current + val;
+                },
+                isiSisa(target) {
+                    const field = target || (this.activeSplitField === 'bayarQris' ? 'qris' : 'tunai');
+                    if (field === 'tunai') {
+                        this.bayarTunai = String(Math.max(0, this.totalHarga - this.nominalQris));
+                    } else {
+                        this.bayarQris = String(Math.max(0, this.totalHarga - this.nominalTunai));
+                    }
                 },
                 tambah(produkId) {
                     const produk = this.stoks.find(s => s.produk_id === produkId);
@@ -164,8 +206,8 @@
                 async checkout() {
                     if (this.processing || this.cartItems.length === 0) return;
                     if (this.metode === 'split') {
-                        const tunai = parseInt(this.bayarTunai || 0, 10) || 0;
-                        const qris = parseInt(this.bayarQris || 0, 10) || 0;
+                        const tunai = this.nominalTunai;
+                        const qris = this.nominalQris;
                         if (tunai < 0 || qris < 0) {
                             this.notify('error', 'Nominal Tunai dan QRIS tidak boleh negatif.');
                             return;
@@ -184,8 +226,8 @@
                         await $wire.prosesTransaksi(
                             this.cartItems,
                             this.metode,
-                            this.metode === 'split' ? (parseInt(this.bayarTunai || 0, 10) || 0) : null,
-                            this.metode === 'split' ? (parseInt(this.bayarQris || 0, 10) || 0) : null
+                            this.metode === 'split' ? this.nominalTunai : null,
+                            this.metode === 'split' ? this.nominalQris : null
                         );
                     } finally {
                         this.processing = false;
@@ -199,7 +241,8 @@
                     this.bayarQris = '';
                 }
             }"
-                @pos-transaksi-berhasil.window="onCheckoutSuccess($event.detail.stoks)">
+                @resize.window="isMobile = window.innerWidth < 1024"
+            @pos-transaksi-berhasil.window="onCheckoutSuccess($event.detail.stoks)">
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <!-- Grid Menu Produk -->
@@ -338,10 +381,13 @@
                                                 Tunai</label>
                                             <div class="relative">
                                                 <span
-                                                    class="absolute left-2.5 top-2 text-xs text-gray-400 font-bold">Rp</span>
-                                                <input type="number" x-model="bayarTunai" placeholder="0"
-                                                    onfocus="this.select()"
-                                                    class="w-full pl-7 pr-2 py-1.5 border border-gray-200 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white">
+                                                    class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 font-bold pointer-events-none">Rp</span>
+                                                <input type="text" inputmode="numeric" :readonly="isMobile"
+                                                    x-model="bayarTunai" placeholder="0"
+                                                    @focus="activeSplitField = 'bayarTunai'"
+                                                    @click="activeSplitField = 'bayarTunai'"
+                                                    :class="activeSplitField === 'bayarTunai' ? 'border-amber-500 ring-2 ring-amber-500/40' : 'border-gray-200'"
+                                                    class="w-full pl-7 pr-2 py-1.5 border rounded-md text-xs font-bold tabular-nums focus:outline-none bg-white cursor-pointer lg:cursor-text">
                                             </div>
                                         </div>
                                         <div>
@@ -349,11 +395,55 @@
                                                 QRIS</label>
                                             <div class="relative">
                                                 <span
-                                                    class="absolute left-2.5 top-2 text-xs text-gray-400 font-bold">Rp</span>
-                                                <input type="number" x-model="bayarQris" placeholder="0"
-                                                    onfocus="this.select()"
-                                                    class="w-full pl-7 pr-2 py-1.5 border border-gray-200 rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white">
+                                                    class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 font-bold pointer-events-none">Rp</span>
+                                                <input type="text" inputmode="numeric" :readonly="isMobile"
+                                                    x-model="bayarQris" placeholder="0"
+                                                    @focus="activeSplitField = 'bayarQris'"
+                                                    @click="activeSplitField = 'bayarQris'"
+                                                    :class="activeSplitField === 'bayarQris' ? 'border-amber-500 ring-2 ring-amber-500/40' : 'border-gray-200'"
+                                                    class="w-full pl-7 pr-2 py-1.5 border rounded-md text-xs font-bold tabular-nums focus:outline-none bg-white cursor-pointer lg:cursor-text">
                                             </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Keypad Kasir Virtual (Khusus HP/Mobile dengan tombol 000) -->
+                                    <div class="lg:hidden pt-2 border-t border-amber-200/60 space-y-1.5">
+                                        <div class="flex items-center justify-between text-[10px] font-bold">
+                                            <span class="text-gray-600">
+                                                Input aktif:
+                                                <span class="text-amber-700 uppercase"
+                                                    x-text="activeSplitField === 'bayarTunai' ? 'Nominal Tunai' : 'Nominal QRIS'"></span>
+                                            </span>
+                                            <div class="flex gap-1">
+                                                <button type="button" @click="activeSplitField = 'bayarTunai'"
+                                                    :class="activeSplitField === 'bayarTunai' ? 'bg-amber-600 text-white' : 'bg-white text-gray-600 border border-gray-200'"
+                                                    class="px-2 py-0.5 rounded font-bold">Tunai</button>
+                                                <button type="button" @click="activeSplitField = 'bayarQris'"
+                                                    :class="activeSplitField === 'bayarQris' ? 'bg-amber-600 text-white' : 'bg-white text-gray-600 border border-gray-200'"
+                                                    class="px-2 py-0.5 rounded font-bold">QRIS</button>
+                                            </div>
+                                        </div>
+
+                                        <div class="grid grid-cols-4 gap-1.5 text-xs font-extrabold">
+                                            <button type="button" @click="keypadInput('7')" class="py-2 rounded-lg bg-white border border-gray-200 text-gray-800 active:scale-95">7</button>
+                                            <button type="button" @click="keypadInput('8')" class="py-2 rounded-lg bg-white border border-gray-200 text-gray-800 active:scale-95">8</button>
+                                            <button type="button" @click="keypadInput('9')" class="py-2 rounded-lg bg-white border border-gray-200 text-gray-800 active:scale-95">9</button>
+                                            <button type="button" @click="keypadInput('backspace')" class="py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 active:scale-95">&larr;</button>
+
+                                            <button type="button" @click="keypadInput('4')" class="py-2 rounded-lg bg-white border border-gray-200 text-gray-800 active:scale-95">4</button>
+                                            <button type="button" @click="keypadInput('5')" class="py-2 rounded-lg bg-white border border-gray-200 text-gray-800 active:scale-95">5</button>
+                                            <button type="button" @click="keypadInput('6')" class="py-2 rounded-lg bg-white border border-gray-200 text-gray-800 active:scale-95">6</button>
+                                            <button type="button" @click="keypadInput('clear')" class="py-2 rounded-lg bg-gray-100 border border-gray-200 text-gray-700 active:scale-95">C</button>
+
+                                            <button type="button" @click="keypadInput('1')" class="py-2 rounded-lg bg-white border border-gray-200 text-gray-800 active:scale-95">1</button>
+                                            <button type="button" @click="keypadInput('2')" class="py-2 rounded-lg bg-white border border-gray-200 text-gray-800 active:scale-95">2</button>
+                                            <button type="button" @click="keypadInput('3')" class="py-2 rounded-lg bg-white border border-gray-200 text-gray-800 active:scale-95">3</button>
+                                            <button type="button" @click="isiSisa()" class="py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] active:scale-95">Sisa</button>
+
+                                            <button type="button" @click="keypadInput('0')" class="py-2 rounded-lg bg-white border border-gray-200 text-gray-800 active:scale-95">0</button>
+                                            <button type="button" @click="keypadInput('00')" class="py-2 rounded-lg bg-white border border-gray-200 text-gray-800 active:scale-95">00</button>
+                                            <button type="button" @click="keypadInput('000')" class="py-2 rounded-lg bg-amber-100 border border-amber-300 text-amber-800 active:scale-95">000</button>
+                                            <button type="button" @click="activeSplitField = (activeSplitField === 'bayarTunai' ? 'bayarQris' : 'bayarTunai')" class="py-2 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-[11px] active:scale-95">Tukar</button>
                                         </div>
                                     </div>
 

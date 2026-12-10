@@ -23,8 +23,21 @@
             <!-- Toast Notification Bridge -->
             <x-flash-toast />
 
-            <!-- Lock Banner Warning -->
-            @if ($isLocked)
+            <!-- Lock / Rejection Banner Warning -->
+            @if ($isRejected && !$isLocked)
+                <div
+                    class="p-4 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-3 text-rose-900 text-xs">
+                    <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <div class="space-y-1">
+                        <div class="font-bold">Laporan Ditolak Management — Silakan Revisi &amp; Kirim Ulang</div>
+                        <div>Alasan penolakan: <b>{{ $catatanPenolakan ?: 'Tidak ada catatan.' }}</b></div>
+                    </div>
+                </div>
+            @elseif ($isLocked)
                 <div
                     class="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-3 text-amber-900 text-xs">
                     <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor"
@@ -189,8 +202,10 @@
                                     <div>
                                         <label class="block text-[10px] font-semibold text-gray-500 mb-0.5">Sisa Stok
                                             Sekarang <span class="text-gray-400 font-normal">(Permanen)</span></label>
-                                        <input type="number" value="{{ $stok->jumlah_stok }}" readonly disabled
-                                            class="w-28 px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs font-bold text-gray-600 bg-gray-100 cursor-not-allowed select-none">
+                                        <input type="number"
+                                            value="{{ $this->getSisaTampilPerProduk($stok->produk_id, (int) $stok->jumlah_stok) }}"
+                                            readonly disabled
+                                            class="w-28 px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs font-bold text-gray-600 bg-gray-100 cursor-not-allowed select-none tabular-nums">
                                     </div>
                                     <div>
                                         <label
@@ -407,7 +422,7 @@
                                             <label class="block text-[11px] font-bold text-gray-700 mb-1">
                                                 Minum Apa <span class="text-rose-500">*</span>
                                             </label>
-                                            <select wire:model="minum_gratis_items.{{ $index }}.produk_id"
+                                            <select wire:model.live="minum_gratis_items.{{ $index }}.produk_id"
                                                 @disabled($isLocked)
                                                 class="w-full pl-3.5 pr-9 py-2 border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 bg-white disabled:bg-gray-100 disabled:text-gray-400">
                                                 <option value="">-- Pilih Menu --</option>
@@ -471,7 +486,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M5 13l4 4L19 7" />
                         </svg>
-                        <span wire:loading.remove wire:target="kirimLaporan">Kirim Laporan Penutupan Shift</span>
+                        <span wire:loading.remove wire:target="kirimLaporan">{{ $isRejected ? 'Kirim Ulang Revisi Laporan' : 'Kirim Laporan Penutupan Shift' }}</span>
                         <span wire:loading wire:target="kirimLaporan">Menyimpan &amp; Memotong Stok...</span>
                     </button>
                 @else
