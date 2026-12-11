@@ -51,17 +51,19 @@
     :class="{{ $isEspressoRole ? "(scrolled ? 'md:pt-3 md:px-8 lg:px-14' : 'md:pt-0 md:px-0')" : "''" }}"
     class="sticky top-0 z-40 transform-gpu transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] {{ $isEspressoRole ? 'text-stone-900 dark:text-[#F8F4EE] relative md:overflow-visible' : 'bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 shadow-xs' }}">
     <div :class="{{ $isEspressoRole ? "(scrolled ? (dark ? 'bg-[#3a1410]/96 md:bg-[#231510]/95 backdrop-blur-sm md:max-w-7xl md:rounded-[28px] md:px-6 border-b md:border border-[#E5B567]/30 shadow-[0_12px_28px_rgba(0,0,0,0.4)]' : 'bg-[#FFFDF9]/96 md:bg-[#FFFDF9]/95 backdrop-blur-sm md:max-w-7xl md:rounded-[28px] md:px-6 border-b md:border border-amber-900/20 shadow-[0_10px_24px_rgba(28,20,16,0.1)]') : (dark ? 'bg-gradient-to-r from-[#6B1414] via-[#3F1511] to-[#1E130E] md:max-w-full rounded-none border-b border-[#E5B567]/20 shadow-md' : 'bg-gradient-to-r from-[#FFFDF9]/96 via-[#FDF6EB]/96 to-[#F7EBD9]/96 md:max-w-full rounded-none border-b border-amber-900/15 shadow-sm'))" : "''" }}"
-        class="w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10 overflow-hidden md:overflow-visible transition-[max-width,border-radius,padding,background-color,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
+        class="w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10 overflow-visible transition-[max-width,border-radius,padding,background-color,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
         @if ($isEspressoRole)
             <!-- Ornamen Daun Kopi Emas Tipis di Kanan (fade-out halus saat menyusut jadi pill) -->
-            <svg :class="scrolled ? 'opacity-0' : 'opacity-100'"
-                class="pointer-events-none absolute right-0 top-0 h-full w-64 text-amber-800/15 dark:text-[#E5B567]/25 hidden sm:block transition-opacity duration-500"
-                viewBox="0 0 260 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M180 62C195 44 218 28 248 16M212 31C204 20 205 10 214 4C223 11 224 22 212 31ZM226 24C236 28 246 25 253 16C244 10 233 13 226 24ZM196 44C185 37 181 26 187 16C197 20 202 31 196 44ZM238 40C248 45 256 41 260 32C250 28 242 31 238 40Z" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="221" cy="36" r="3.5" stroke="currentColor" stroke-width="1.1"/>
-                <circle cx="230" cy="43" r="3" stroke="currentColor" stroke-width="1.1"/>
-                <circle cx="206" cy="50" r="3.2" stroke="currentColor" stroke-width="1.1"/>
-            </svg>
+            <div class="pointer-events-none absolute inset-0 overflow-hidden md:rounded-[28px]">
+                <svg :class="scrolled ? 'opacity-0' : 'opacity-100'"
+                    class="pointer-events-none absolute right-0 top-0 h-full w-64 text-amber-800/15 dark:text-[#E5B567]/25 hidden sm:block transition-opacity duration-500"
+                    viewBox="0 0 260 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M180 62C195 44 218 28 248 16M212 31C204 20 205 10 214 4C223 11 224 22 212 31ZM226 24C236 28 246 25 253 16C244 10 233 13 226 24ZM196 44C185 37 181 26 187 16C197 20 202 31 196 44ZM238 40C248 45 256 41 260 32C250 28 242 31 238 40Z" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="221" cy="36" r="3.5" stroke="currentColor" stroke-width="1.1"/>
+                    <circle cx="230" cy="43" r="3" stroke="currentColor" stroke-width="1.1"/>
+                    <circle cx="206" cy="50" r="3.2" stroke="currentColor" stroke-width="1.1"/>
+                </svg>
+            </div>
         @endif
         <div class="{{ $isEspressoRole ? 'max-w-7xl mx-auto' : '' }} flex justify-between items-center h-16 md:h-14 gap-3 relative z-10">
             <!-- Left: Brand & Role Navigation -->
