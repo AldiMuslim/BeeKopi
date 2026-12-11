@@ -6,10 +6,10 @@
             $arcLength = 157; // setengah keliling lingkaran r=50
             $dashOffset = $arcLength - ($arcLength * ($persenGauge / 100));
         @endphp
-        <!-- Top Espresso Curved Header (Semi-Circle Gauge + Ringkasan Penjualan) -->
-        <div class="relative overflow-hidden bg-gradient-to-br from-[#231611] via-[#1A110D] to-[#120C09] dark:from-[#231611]/95 dark:via-[#1A110D]/95 dark:to-[#120C09]/95 rounded-b-[28px] border-b border-[#E5B567]/25 px-3.5 sm:px-6 pt-3 pb-10 shadow-lg">
+        <!-- Top Curved Header (Light Mode: Warm Cream-Gold | Dark Mode: Deep Espresso) -->
+        <div class="relative overflow-hidden bg-gradient-to-br from-[#FFFDF9] via-[#FDF5E9] to-[#F5E6D0] dark:from-[#231611] dark:via-[#1A110D] dark:to-[#120C09] rounded-b-[28px] border-b border-amber-900/15 dark:border-[#E5B567]/25 px-3.5 sm:px-6 pt-3 pb-10 shadow-md">
             <!-- Motif Honeycomb Tipis -->
-            <svg class="pointer-events-none absolute right-0 top-0 h-full w-48 text-[#E5B567]/10" viewBox="0 0 180 180" fill="none">
+            <svg class="pointer-events-none absolute right-0 top-0 h-full w-48 text-amber-900/10 dark:text-[#E5B567]/10" viewBox="0 0 180 180" fill="none">
                 <path d="M90 15l26 15v30L90 75 64 60V30l26-15zm52 30l26 15v30l-26 15-26-15V60l26-15zm-52 60l26 15v30l-26 15-26-15v-30l26-15z" stroke="currentColor" stroke-width="1.2"/>
             </svg>
 
@@ -20,7 +20,7 @@
                         <div class="relative w-32 sm:w-40 h-20 sm:h-24 flex items-end justify-center">
                             <svg class="w-full h-full overflow-visible" viewBox="0 0 120 70">
                                 <!-- Track Busur -->
-                                <path d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10" stroke-linecap="round" />
+                                <path d="M 10 60 A 50 50 0 0 1 110 60" fill="none" class="text-stone-300/80 dark:text-white/15" stroke="currentColor" stroke-width="10" stroke-linecap="round" />
                                 <!-- Progress Busur Emas -->
                                 <path d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="url(#goldArcGrad)" stroke-width="10" stroke-linecap="round"
                                     stroke-dasharray="{{ $arcLength }}" stroke-dashoffset="{{ $dashOffset }}" />
@@ -32,15 +32,15 @@
                                 </defs>
                             </svg>
                             <div class="absolute bottom-0 inset-x-0 flex flex-col items-center leading-none">
-                                <span class="font-heading text-2xl sm:text-3xl font-extrabold text-[#F8F4EE] tabular-nums">
+                                <span class="font-heading text-2xl sm:text-3xl font-extrabold text-stone-900 dark:text-[#F8F4EE] tabular-nums">
                                     {{ number_format($cupHariIni, 0, ',', '.') }}
                                 </span>
-                                <span class="text-[10px] text-[#C8B9A6] mt-0.5 tabular-nums">/ {{ $targetHarian }} Cup</span>
+                                <span class="text-[10px] text-stone-500 dark:text-[#C8B9A6] mt-0.5 tabular-nums">/ {{ $targetHarian }} Cup</span>
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 mt-2">
-                            <span class="text-[11px] font-medium text-[#C8B9A6]">Cup Hari Ini</span>
-                            <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                            <span class="text-[11px] font-medium text-stone-600 dark:text-[#C8B9A6]">Cup Hari Ini</span>
+                            <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-400/30">
                                 {{ Auth::user()->lapak->nama_lapak ?? 'Lapak' }}
                             </span>
                         </div>
@@ -48,32 +48,32 @@
 
                     <!-- Kanan: Ringkasan Penjualan Card -->
                     <div class="col-span-7 sm:col-span-7">
-                        <div class="rounded-2xl p-3 sm:p-4 bg-white/[0.06] backdrop-blur-md border border-[#E5B567]/20 space-y-2">
-                            <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-[#C8B9A6]">
+                        <div class="rounded-2xl p-3 sm:p-4 bg-white/80 dark:bg-white/[0.06] border border-amber-900/15 dark:border-[#E5B567]/20 space-y-2">
+                            <div class="flex items-center justify-between border-b border-stone-200 dark:border-white/10 pb-1.5">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-600 dark:text-[#C8B9A6]">
                                     Ringkasan Penjualan
                                 </span>
-                                <span class="text-[10px] font-semibold text-[#E5B567] hidden sm:inline">
+                                <span class="text-[10px] font-semibold text-amber-700 dark:text-[#E5B567] hidden sm:inline">
                                     {{ now()->translatedFormat('d M Y') }}
                                 </span>
                             </div>
 
                             <div class="space-y-1.5 text-xs">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-[#C8B9A6] text-[11px]">7 Hari</span>
-                                    <span class="font-heading font-bold text-[#F8F4EE] tabular-nums">
+                                    <span class="text-stone-500 dark:text-[#C8B9A6] text-[11px]">7 Hari</span>
+                                    <span class="font-heading font-bold text-stone-900 dark:text-[#F8F4EE] tabular-nums">
                                         {{ number_format($cup7Hari, 0, ',', '.') }} Cup
                                     </span>
                                 </div>
                                 <div class="flex items-center justify-between">
-                                    <span class="text-[#C8B9A6] text-[11px]">15 Hari</span>
-                                    <span class="font-heading font-bold text-[#F8F4EE] tabular-nums">
+                                    <span class="text-stone-500 dark:text-[#C8B9A6] text-[11px]">15 Hari</span>
+                                    <span class="font-heading font-bold text-stone-900 dark:text-[#F8F4EE] tabular-nums">
                                         {{ number_format($cup15Hari, 0, ',', '.') }} Cup
                                     </span>
                                 </div>
                                 <div class="flex items-center justify-between">
-                                    <span class="text-[#C8B9A6] text-[11px]">30 Hari</span>
-                                    <span class="font-heading font-bold text-[#F8F4EE] tabular-nums">
+                                    <span class="text-stone-500 dark:text-[#C8B9A6] text-[11px]">30 Hari</span>
+                                    <span class="font-heading font-bold text-stone-900 dark:text-[#F8F4EE] tabular-nums">
                                         {{ number_format($cup30Hari, 0, ',', '.') }} Cup
                                     </span>
                                 </div>
@@ -295,7 +295,7 @@
                                         cart[stok.produk_id] ? 'ring-2 ring-[#B91C1C] dark:ring-[#EF4444]' : 'hover:ring-1 hover:ring-[#E5B567]/50',
                                         stok.jumlah_stok <= 0 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
                                         stok.nama_produk.toLowerCase().includes('strong') || stok.nama_produk.toLowerCase().includes('americano')
-                                            ? 'bg-[#1F1713] text-[#F8F4EE] border-[#E5B567]/25'
+                                            ? 'bg-[#EFE5D8] dark:bg-[#1F1713] text-stone-900 dark:text-[#F8F4EE] border-amber-900/15 dark:border-[#E5B567]/25'
                                             : (stok.nama_produk.toLowerCase().includes('matcha')
                                                 ? 'bg-[#E5EFE0] dark:bg-[#1E241C]/90 text-stone-900 dark:text-[#F8F4EE] border-emerald-200 dark:border-emerald-500/25'
                                                 : (stok.nama_produk.toLowerCase().includes('butterscotch') || stok.nama_produk.toLowerCase().includes('caramel')
@@ -330,8 +330,7 @@
                                     <div>
                                         <h3 class="font-heading font-bold text-sm leading-snug line-clamp-2"
                                             x-text="stok.nama_produk"></h3>
-                                        <p class="font-heading font-extrabold text-sm mt-1 tabular-nums"
-                                            :class="stok.nama_produk.toLowerCase().includes('strong') || stok.nama_produk.toLowerCase().includes('americano') ? 'text-[#E5B567]' : 'text-stone-900 dark:text-[#E5B567]'">
+                                        <p class="font-heading font-extrabold text-sm mt-1 tabular-nums text-stone-900 dark:text-[#E5B567]">
                                             Rp <span x-text="formatRp(stok.harga_jual)"></span>
                                         </p>
                                     </div>
@@ -357,10 +356,7 @@
                                         <div>
                                             <template x-if="!cart[stok.produk_id]">
                                                 <button type="button" @click="tambah(stok.produk_id)" :disabled="stok.jumlah_stok <= 0"
-                                                    class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-sm text-white shadow-sm transition disabled:opacity-40"
-                                                    :class="stok.nama_produk.toLowerCase().includes('strong') || stok.nama_produk.toLowerCase().includes('americano')
-                                                        ? 'bg-red-600 hover:bg-red-700'
-                                                        : 'bg-stone-900 hover:bg-black dark:bg-[#B91C1C] dark:hover:bg-red-700'">
+                                                    class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-sm text-white shadow-sm transition disabled:opacity-40 bg-stone-900 hover:bg-black dark:bg-[#B91C1C] dark:hover:bg-red-700">
                                                     +
                                                 </button>
                                             </template>

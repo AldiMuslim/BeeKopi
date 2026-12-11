@@ -1,23 +1,23 @@
 <div>
     <div class="min-h-screen pb-8">
-        <!-- Top Espresso Curved Header (Omzet Tunai Gold + Omzet QRIS Dark) -->
-        <div class="relative overflow-hidden bg-gradient-to-br from-[#231611] via-[#1A110D] to-[#120C09] rounded-b-[28px] border-b border-[#E5B567]/25 px-3.5 sm:px-6 pt-3 pb-10 shadow-lg">
-            <svg class="pointer-events-none absolute right-0 top-0 h-full w-48 text-[#E5B567]/10" viewBox="0 0 180 180" fill="none">
+        <!-- Top Curved Header (Light: Warm Cream-Gold | Dark: Deep Espresso) -->
+        <div class="relative overflow-hidden bg-gradient-to-br from-[#FFFDF9] via-[#FDF5E9] to-[#F5E6D0] dark:from-[#231611] dark:via-[#1A110D] dark:to-[#120C09] rounded-b-[28px] border-b border-amber-900/15 dark:border-[#E5B567]/25 px-3.5 sm:px-6 pt-3 pb-10 shadow-md">
+            <svg class="pointer-events-none absolute right-0 top-0 h-full w-48 text-amber-900/10 dark:text-[#E5B567]/10" viewBox="0 0 180 180" fill="none">
                 <path d="M90 15l26 15v30L90 75 64 60V30l26-15zm52 30l26 15v30l-26 15-26-15V60l26-15zm-52 60l26 15v30l-26 15-26-15v-30l26-15z" stroke="currentColor" stroke-width="1.2"/>
             </svg>
 
             <div class="max-w-3xl mx-auto relative z-10 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                        <h1 class="font-heading text-xl sm:text-2xl font-bold text-[#F8F4EE] tracking-tight">
+                        <h1 class="font-heading text-xl sm:text-2xl font-bold text-stone-900 dark:text-[#F8F4EE] tracking-tight">
                             Penutupan Shift Sales
                         </h1>
-                        <p class="text-xs text-[#C8B9A6] mt-0.5 tabular-nums">
+                        <p class="text-xs text-stone-600 dark:text-[#C8B9A6] mt-0.5 tabular-nums">
                             Rekonsiliasi stok fisik, omzet &amp; setoran bersih ({{ number_format($total_cup_sistem, 0, ',', '.') }} Cup)
                         </p>
                     </div>
                     @if ($isLocked)
-                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-500/20 text-rose-200 rounded-xl text-xs font-bold shrink-0 border border-rose-400/40 self-start sm:self-center">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-200 rounded-xl text-xs font-bold shrink-0 border border-rose-300 dark:border-rose-400/40 self-start sm:self-center">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -27,7 +27,7 @@
                     @endif
                 </div>
 
-                <!-- 2 Tile Omzet: Honey Gold (Tunai) + Dark Glass (QRIS) -->
+                <!-- 2 Tile Omzet: Honey Gold (Tunai) + Adaptive Card (QRIS) -->
                 <div class="grid grid-cols-2 gap-3 text-xs">
                     <div class="rounded-2xl p-3.5 sm:p-4 bg-gradient-to-br from-[#F2C36B] to-[#D99B38] text-[#1C120B] shadow-md space-y-1">
                         <span class="text-[11px] font-bold text-[#3B2614] block tabular-nums">
@@ -38,8 +38,8 @@
                         </span>
                     </div>
 
-                    <div class="rounded-2xl p-3.5 sm:p-4 bg-white/[0.08] backdrop-blur-md border border-[#E5B567]/25 text-[#F8F4EE] space-y-1">
-                        <span class="text-[11px] font-semibold text-[#C8B9A6] block tabular-nums">
+                    <div class="rounded-2xl p-3.5 sm:p-4 bg-white/85 dark:bg-white/[0.08] border border-amber-900/15 dark:border-[#E5B567]/25 text-stone-900 dark:text-[#F8F4EE] space-y-1">
+                        <span class="text-[11px] font-semibold text-stone-500 dark:text-[#C8B9A6] block tabular-nums">
                             Omzet QRIS • {{ $total_cup_qris }} Cup
                         </span>
                         <span class="font-heading font-extrabold text-lg sm:text-2xl block tabular-nums">

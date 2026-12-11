@@ -1,8 +1,8 @@
 <div>
     <div class="min-h-screen pb-8">
-        <!-- Top Espresso Curved Header (Terima Stok) -->
-        <div class="relative overflow-hidden bg-gradient-to-br from-[#231611] via-[#1A110D] to-[#120C09] rounded-b-[28px] border-b border-[#E5B567]/25 px-3.5 sm:px-6 pt-3 pb-10 shadow-lg">
-            <svg class="pointer-events-none absolute right-0 top-0 h-full w-48 text-[#E5B567]/10" viewBox="0 0 180 180" fill="none">
+        <!-- Top Curved Header (Light: Warm Cream-Gold | Dark: Deep Espresso) -->
+        <div class="relative overflow-hidden bg-gradient-to-br from-[#FFFDF9] via-[#FDF5E9] to-[#F5E6D0] dark:from-[#231611] dark:via-[#1A110D] dark:to-[#120C09] rounded-b-[28px] border-b border-amber-900/15 dark:border-[#E5B567]/25 px-3.5 sm:px-6 pt-3 pb-10 shadow-md">
+            <svg class="pointer-events-none absolute right-0 top-0 h-full w-48 text-amber-900/10 dark:text-[#E5B567]/10" viewBox="0 0 180 180" fill="none">
                 <path d="M90 15l26 15v30L90 75 64 60V30l26-15zm52 30l26 15v30l-26 15-26-15V60l26-15zm-52 60l26 15v30l-26 15-26-15v-30l26-15z" stroke="currentColor" stroke-width="1.2"/>
             </svg>
 
@@ -10,24 +10,24 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                         <div class="flex items-center gap-2 flex-wrap mb-1.5">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-[#E5B567]/30 text-[10px] font-semibold text-[#E5B567]">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-white/10 border border-amber-300 dark:border-[#E5B567]/30 text-[10px] font-semibold text-amber-800 dark:text-[#E5B567]">
                                 {{ Auth::user()->lapak->nama_lapak ?? 'Lapak' }}
                             </span>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-[10px] font-semibold text-emerald-300">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-400/35 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse"></span>
                                 Shift Aktif • Terima Stok
                             </span>
                         </div>
-                        <h1 class="font-heading text-xl sm:text-2xl font-bold text-[#F8F4EE] tracking-tight">
+                        <h1 class="font-heading text-xl sm:text-2xl font-bold text-stone-900 dark:text-[#F8F4EE] tracking-tight">
                             Penerimaan Stok Lapak
                         </h1>
-                        <p class="text-xs text-[#C8B9A6] mt-0.5">
+                        <p class="text-xs text-stone-600 dark:text-[#C8B9A6] mt-0.5">
                             Konfirmasi fisik produk kiriman dari Gudang Pusat untuk memperbarui stok kasir.
                         </p>
                     </div>
                 </div>
 
-                <!-- 2 Tile Ringkas: Menunggu Konfirmasi (Gold) + Riwayat (Dark Glass) -->
+                <!-- 2 Tile Ringkas: Menunggu Konfirmasi (Gold) + Riwayat (Adaptive) -->
                 <div class="grid grid-cols-2 gap-3 text-xs max-w-2xl">
                     <div class="rounded-2xl p-3.5 sm:p-4 bg-gradient-to-br from-[#F2C36B] to-[#D99B38] text-[#1C120B] shadow-md space-y-1">
                         <span class="text-[11px] font-bold text-[#3B2614] block">
@@ -38,8 +38,8 @@
                         </span>
                     </div>
 
-                    <div class="rounded-2xl p-3.5 sm:p-4 bg-white/[0.08] backdrop-blur-md border border-[#E5B567]/25 text-[#F8F4EE] space-y-1">
-                        <span class="text-[11px] font-semibold text-[#C8B9A6] block">
+                    <div class="rounded-2xl p-3.5 sm:p-4 bg-white/85 dark:bg-white/[0.08] border border-amber-900/15 dark:border-[#E5B567]/25 text-stone-900 dark:text-[#F8F4EE] space-y-1">
+                        <span class="text-[11px] font-semibold text-stone-500 dark:text-[#C8B9A6] block">
                             Riwayat Tercatat
                         </span>
                         <span class="font-heading font-extrabold text-lg sm:text-2xl block tabular-nums">
