@@ -1,93 +1,90 @@
 <div>
-    <div class="p-4 sm:p-6 bg-gray-50 min-h-screen">
-        <div class="max-w-7xl mx-auto space-y-6">
+    <div class="min-h-screen">
+        @php
+            $targetHarian = 150;
+            $persenGauge = min(100, max(6, round(($cupHariIni / $targetHarian) * 100)));
+            $arcLength = 157; // setengah keliling lingkaran r=50
+            $dashOffset = $arcLength - ($arcLength * ($persenGauge / 100));
+        @endphp
+        <!-- Top Espresso Curved Header (Semi-Circle Gauge + Ringkasan Penjualan) -->
+        <div class="relative overflow-hidden bg-gradient-to-br from-[#231611] via-[#1A110D] to-[#120C09] dark:from-[#231611]/95 dark:via-[#1A110D]/95 dark:to-[#120C09]/95 rounded-b-[28px] border-b border-[#E5B567]/25 px-3.5 sm:px-6 pt-3 pb-10 shadow-lg">
+            <!-- Motif Honeycomb Tipis -->
+            <svg class="pointer-events-none absolute right-0 top-0 h-full w-48 text-[#E5B567]/10" viewBox="0 0 180 180" fill="none">
+                <path d="M90 15l26 15v30L90 75 64 60V30l26-15zm52 30l26 15v30l-26 15-26-15V60l26-15zm-52 60l26 15v30l-26 15-26-15v-30l26-15z" stroke="currentColor" stroke-width="1.2"/>
+            </svg>
 
-            <!-- Header -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                    <h1 class="text-xl font-bold text-gray-800">Kasir Sales -
-                        {{ Auth::user()->lapak->nama_lapak ?? 'Lapak Belum Dipilih' }}</h1>
-                    <p class="text-xs text-gray-500">Pilih menu untuk mencatat transaksi harian.</p>
-                </div>
-                <div class="text-right hidden sm:block">
-                    <span class="text-xs text-gray-400">Tanggal: {{ now()->translatedFormat('d F Y') }}</span>
-                </div>
-            </div>
+            <div class="max-w-7xl mx-auto relative z-10">
+                <div class="grid grid-cols-12 items-center gap-3 sm:gap-5">
+                    <!-- Kiri: Semi-Circle Gold Arc Gauge (Cup Hari Ini) -->
+                    <div class="col-span-5 sm:col-span-5 flex flex-col items-center justify-center text-center">
+                        <div class="relative w-32 sm:w-40 h-20 sm:h-24 flex items-end justify-center">
+                            <svg class="w-full h-full overflow-visible" viewBox="0 0 120 70">
+                                <!-- Track Busur -->
+                                <path d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10" stroke-linecap="round" />
+                                <!-- Progress Busur Emas -->
+                                <path d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="url(#goldArcGrad)" stroke-width="10" stroke-linecap="round"
+                                    stroke-dasharray="{{ $arcLength }}" stroke-dashoffset="{{ $dashOffset }}" />
+                                <defs>
+                                    <linearGradient id="goldArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#E5B567" />
+                                        <stop offset="100%" stop-color="#D97706" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div class="absolute bottom-0 inset-x-0 flex flex-col items-center leading-none">
+                                <span class="font-heading text-2xl sm:text-3xl font-extrabold text-[#F8F4EE] tabular-nums">
+                                    {{ number_format($cupHariIni, 0, ',', '.') }}
+                                </span>
+                                <span class="text-[10px] text-[#C8B9A6] mt-0.5 tabular-nums">/ {{ $targetHarian }} Cup</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 mt-2">
+                            <span class="text-[11px] font-medium text-[#C8B9A6]">Cup Hari Ini</span>
+                            <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                                {{ Auth::user()->lapak->nama_lapak ?? 'Lapak' }}
+                            </span>
+                        </div>
+                    </div>
 
-            <!-- Ringkasan Total Penjualan Cup (Hari Ini, 7 Hari, 15 Hari, 30 Hari) -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <!-- Cup Hari Ini -->
-                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
-                    <div>
-                        <p class="text-[10px] sm:text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Cup
-                            Hari Ini</p>
-                        <h3 class="text-base sm:text-lg font-extrabold text-amber-600 mt-0.5">
-                            {{ number_format($cupHariIni, 0, ',', '.') }} <span
-                                class="text-xs font-semibold text-amber-500">Cup</span>
-                        </h3>
-                    </div>
-                    <div class="p-2 sm:p-2.5 bg-amber-50 text-amber-600 rounded-lg shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 9 0 0118 0z" />
-                        </svg>
-                    </div>
-                </div>
+                    <!-- Kanan: Ringkasan Penjualan Card -->
+                    <div class="col-span-7 sm:col-span-7">
+                        <div class="rounded-2xl p-3 sm:p-4 bg-white/[0.06] backdrop-blur-md border border-[#E5B567]/20 space-y-2">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-[#C8B9A6]">
+                                    Ringkasan Penjualan
+                                </span>
+                                <span class="text-[10px] font-semibold text-[#E5B567] hidden sm:inline">
+                                    {{ now()->translatedFormat('d M Y') }}
+                                </span>
+                            </div>
 
-                <!-- Cup 7 Hari Terakhir -->
-                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
-                    <div>
-                        <p class="text-[10px] sm:text-[11px] font-semibold text-gray-400 uppercase tracking-wider">7
-                            Hari Terakhir</p>
-                        <h3 class="text-base sm:text-lg font-extrabold text-emerald-600 mt-0.5">
-                            {{ number_format($cup7Hari, 0, ',', '.') }} <span
-                                class="text-xs font-semibold text-emerald-500">Cup</span>
-                        </h3>
-                    </div>
-                    <div class="p-2 sm:p-2.5 bg-emerald-50 text-emerald-600 rounded-lg shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                    </div>
-                </div>
-
-                <!-- Cup 15 Hari Terakhir -->
-                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
-                    <div>
-                        <p class="text-[10px] sm:text-[11px] font-semibold text-gray-400 uppercase tracking-wider">15
-                            Hari Terakhir</p>
-                        <h3 class="text-base sm:text-lg font-extrabold text-blue-600 mt-0.5">
-                            {{ number_format($cup15Hari, 0, ',', '.') }} <span
-                                class="text-xs font-semibold text-blue-500">Cup</span>
-                        </h3>
-                    </div>
-                    <div class="p-2 sm:p-2.5 bg-blue-50 text-blue-600 rounded-lg shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                        </svg>
-                    </div>
-                </div>
-
-                <!-- Cup 30 Hari Terakhir -->
-                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
-                    <div>
-                        <p class="text-[10px] sm:text-[11px] font-semibold text-gray-400 uppercase tracking-wider">30
-                            Hari Terakhir</p>
-                        <h3 class="text-base sm:text-lg font-extrabold text-purple-600 mt-0.5">
-                            {{ number_format($cup30Hari, 0, ',', '.') }} <span
-                                class="text-xs font-semibold text-purple-500">Cup</span>
-                        </h3>
-                    </div>
-                    <div class="p-2 sm:p-2.5 bg-purple-50 text-purple-600 rounded-lg shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                        </svg>
+                            <div class="space-y-1.5 text-xs">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[#C8B9A6] text-[11px]">7 Hari</span>
+                                    <span class="font-heading font-bold text-[#F8F4EE] tabular-nums">
+                                        {{ number_format($cup7Hari, 0, ',', '.') }} Cup
+                                    </span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[#C8B9A6] text-[11px]">15 Hari</span>
+                                    <span class="font-heading font-bold text-[#F8F4EE] tabular-nums">
+                                        {{ number_format($cup15Hari, 0, ',', '.') }} Cup
+                                    </span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[#C8B9A6] text-[11px]">30 Hari</span>
+                                    <span class="font-heading font-bold text-[#F8F4EE] tabular-nums">
+                                        {{ number_format($cup30Hari, 0, ',', '.') }} Cup
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
+        </div>
+
+        <div class="px-3.5 sm:px-6 pb-6 max-w-7xl mx-auto space-y-4 sm:space-y-5 -mt-6 relative z-20">
 
             <!-- Toast Notification Bridge -->
             <x-flash-toast />
@@ -247,68 +244,139 @@
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <!-- Grid Menu Produk -->
                     <div class="lg:col-span-2 space-y-4">
-                        <div class="flex flex-col sm:flex-row gap-2.5">
-                            <div class="relative flex-1">
-                                <span
-                                    class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 pointer-events-none">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        <div class="flex flex-col gap-3">
+                            <!-- Floating Search Bar -->
+                            <div class="flex items-center gap-2 bg-white dark:bg-[#221611] rounded-2xl p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] border border-stone-200/90 dark:border-[#E5B567]/25">
+                                <div class="relative flex-1">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-stone-400 dark:text-[#E5B567]/70 pointer-events-none">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                    </span>
+                                    <input type="text" x-model="search" placeholder="Cari menu kopi atau snack..."
+                                        class="w-full pl-10 pr-4 py-2 rounded-xl text-sm border-0 focus:ring-0 bg-transparent text-stone-900 dark:text-[#F8F4EE] placeholder-stone-400">
+                                </div>
+                                <button type="button" @click="search = ''; kategori = ''" title="Reset Filter"
+                                    class="p-2.5 rounded-xl bg-stone-100 dark:bg-[#140E0B] text-stone-600 dark:text-[#E5B567] hover:bg-stone-200 dark:hover:bg-[#2D2019] transition shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                        <line x1="4" x2="20" y1="6" y2="6" />
+                                        <line x1="7" x2="17" y1="12" y2="12" />
+                                        <line x1="10" x2="14" y1="18" y2="18" />
                                     </svg>
-                                </span>
-                                <input type="text" x-model="search" placeholder="Cari nama menu kopi..."
-                                    class="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white">
+                                </button>
                             </div>
 
                             <!-- Category Pill Tabs -->
-                            <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs shrink-0">
+                            <div class="flex items-center gap-2 overflow-x-auto pb-0.5 text-xs">
                                 @foreach (['' => 'Semua', 'Kopi' => 'Kopi', 'Non-Kopi' => 'Non-Kopi', 'Snack' => 'Snack'] as $katVal => $katLabel)
                                     <button type="button" @click="kategori = '{{ $katVal }}'"
-                                        :class="kategori === '{{ $katVal }}' ? 'bg-amber-600 text-white shadow-sm' :
-                                            'bg-white text-gray-600 border border-gray-200 hover:border-amber-300'"
-                                        class="px-3 py-2 rounded-xl font-bold transition whitespace-nowrap">
-                                        {{ $katLabel }}
+                                        :class="kategori === '{{ $katVal }}'
+                                            ? 'bg-stone-900 text-white dark:bg-[#B91C1C] dark:text-[#F8F4EE] border-transparent shadow-sm'
+                                            : 'bg-white/90 text-stone-700 border-stone-200 dark:bg-[#221611]/85 dark:text-[#F8F4EE]/80 dark:border-[#E5B567]/20 hover:border-[#E5B567]/50'"
+                                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border font-semibold transition whitespace-nowrap">
+                                        <span>{{ $katLabel }}</span>
+                                        @if ($katVal === '')
+                                            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums"
+                                                :class="kategori === '' ? 'bg-white/20 text-white' : 'bg-stone-100 dark:bg-white/10'"
+                                                x-text="stoks.length"></span>
+                                        @endif
                                     </button>
                                 @endforeach
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
                             <template x-for="stok in filteredStoks" :key="stok.produk_id">
-                                <button type="button" @click="tambah(stok.produk_id)" :disabled="stok.jumlah_stok <= 0"
-                                    class="text-left bg-white p-4 rounded-2xl shadow-sm border border-gray-100 active:scale-[0.98] disabled:opacity-55 disabled:cursor-not-allowed transition-transform duration-100 relative flex flex-col justify-between group">
+                                @php
+                                    // Warna kartu lembut per varian pada light mode; espresso glassmorphic pada dark mode
+                                @endphp
+                                <div @click="if (stok.jumlah_stok > 0) tambah(stok.produk_id)"
+                                    :class="[
+                                        cart[stok.produk_id] ? 'ring-2 ring-[#B91C1C] dark:ring-[#EF4444]' : 'hover:ring-1 hover:ring-[#E5B567]/50',
+                                        stok.jumlah_stok <= 0 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
+                                        stok.nama_produk.toLowerCase().includes('strong') || stok.nama_produk.toLowerCase().includes('americano')
+                                            ? 'bg-[#1F1713] text-[#F8F4EE] border-[#E5B567]/25'
+                                            : (stok.nama_produk.toLowerCase().includes('matcha')
+                                                ? 'bg-[#E5EFE0] dark:bg-[#1E241C]/90 text-stone-900 dark:text-[#F8F4EE] border-emerald-200 dark:border-emerald-500/25'
+                                                : (stok.nama_produk.toLowerCase().includes('butterscotch') || stok.nama_produk.toLowerCase().includes('caramel')
+                                                    ? 'bg-[#F7EAD5] dark:bg-[#2A2018]/90 text-stone-900 dark:text-[#F8F4EE] border-amber-200 dark:border-[#E5B567]/25'
+                                                    : 'bg-[#F5EFE6] dark:bg-[#231914]/90 text-stone-900 dark:text-[#F8F4EE] border-stone-200/80 dark:border-[#E5B567]/25'))
+                                    ]"
+                                    class="relative rounded-2xl p-3.5 border shadow-sm transition-all duration-150 flex flex-col justify-between gap-2.5 overflow-hidden">
 
-                                    <template x-if="stok.jumlah_stok <= stok.stok_minimum && stok.jumlah_stok > 0">
-                                        <span
-                                            class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-full">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                            Menipis
-                                        </span>
-                                    </template>
-                                    <template x-if="stok.jumlah_stok <= 0">
-                                        <span
-                                            class="absolute top-2.5 right-2.5 px-2 py-0.5 bg-rose-100 text-rose-700 text-[10px] font-bold rounded-full">Habis</span>
-                                    </template>
+                                    <!-- Top Drink Cup Visual (Foto Upload atau Ikon Default) -->
+                                    <div class="flex justify-center pt-0.5 pb-1">
+                                        <template x-if="stok.gambar">
+                                            <img :src="stok.gambar" :alt="stok.nama_produk" loading="lazy"
+                                                class="h-24 sm:h-28 w-auto object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.22)]">
+                                        </template>
+                                        <template x-if="!stok.gambar">
+                                            <div class="w-16 h-16 rounded-2xl flex items-center justify-center shadow-inner"
+                                                :class="stok.nama_produk.toLowerCase().includes('strong') || stok.nama_produk.toLowerCase().includes('americano')
+                                                    ? 'bg-black/35 text-[#E5B567]'
+                                                    : (stok.nama_produk.toLowerCase().includes('matcha')
+                                                        ? 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-300'
+                                                        : 'bg-amber-900/10 dark:bg-black/30 text-amber-800 dark:text-[#E5B567]')">
+                                                <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 8h12l-1.2 11a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 8Z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8V4l3-1" />
+                                                </svg>
+                                            </div>
+                                        </template>
+                                    </div>
 
+                                    <!-- Title & Price -->
                                     <div>
-                                        <span class="text-[10px] text-gray-400 uppercase font-bold tracking-wider"
-                                            x-text="stok.kategori"></span>
-                                        <h3 class="font-bold text-gray-800 group-hover:text-amber-700 text-sm mt-0.5 transition"
+                                        <h3 class="font-heading font-bold text-sm leading-snug line-clamp-2"
                                             x-text="stok.nama_produk"></h3>
-                                        <p class="text-amber-600 font-black text-sm mt-1 tabular-nums">
+                                        <p class="font-heading font-extrabold text-sm mt-1 tabular-nums"
+                                            :class="stok.nama_produk.toLowerCase().includes('strong') || stok.nama_produk.toLowerCase().includes('americano') ? 'text-[#E5B567]' : 'text-stone-900 dark:text-[#E5B567]'">
                                             Rp <span x-text="formatRp(stok.harga_jual)"></span>
                                         </p>
                                     </div>
 
-                                    <div
-                                        class="mt-3 pt-2 border-t border-gray-100 flex justify-between items-center text-xs w-full">
-                                        <span class="text-gray-400">Stok:</span>
-                                        <span class="font-bold tabular-nums"
-                                            :class="stok.jumlah_stok <= stok.stok_minimum ? 'text-amber-600' : 'text-gray-700'">
-                                            <span x-text="stok.jumlah_stok"></span> cup
-                                        </span>
+                                    <!-- Bottom Stock Badge + Circular / Pill Add Button -->
+                                    <div class="flex items-center justify-between gap-1.5 pt-1" @click.stop>
+                                        <div>
+                                            <template x-if="stok.jumlah_stok <= 0">
+                                                <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">Habis</span>
+                                            </template>
+                                            <template x-if="stok.jumlah_stok > 0 && stok.jumlah_stok <= stok.stok_minimum">
+                                                <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white tabular-nums">
+                                                    Menipis • <span class="ml-0.5" x-text="stok.jumlah_stok"></span>
+                                                </span>
+                                            </template>
+                                            <template x-if="stok.jumlah_stok > stok.stok_minimum">
+                                                <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white tabular-nums">
+                                                    Stok <span class="ml-1" x-text="stok.jumlah_stok"></span>
+                                                </span>
+                                            </template>
+                                        </div>
+
+                                        <div>
+                                            <template x-if="!cart[stok.produk_id]">
+                                                <button type="button" @click="tambah(stok.produk_id)" :disabled="stok.jumlah_stok <= 0"
+                                                    class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-sm text-white shadow-sm transition disabled:opacity-40"
+                                                    :class="stok.nama_produk.toLowerCase().includes('strong') || stok.nama_produk.toLowerCase().includes('americano')
+                                                        ? 'bg-red-600 hover:bg-red-700'
+                                                        : 'bg-stone-900 hover:bg-black dark:bg-[#B91C1C] dark:hover:bg-red-700'">
+                                                    +
+                                                </button>
+                                            </template>
+                                            <template x-if="cart[stok.produk_id]">
+                                                <div class="inline-flex items-center rounded-full bg-stone-900 dark:bg-[#B91C1C] text-white px-1 py-0.5 shadow-sm">
+                                                    <button type="button" @click="kurangi(stok.produk_id)"
+                                                        class="w-5 h-5 flex items-center justify-center font-bold text-xs hover:opacity-75">-</button>
+                                                    <span class="w-5 text-center text-[11px] font-bold tabular-nums"
+                                                        x-text="cart[stok.produk_id].jumlah"></span>
+                                                    <button type="button" @click="tambah(stok.produk_id)"
+                                                        class="w-5 h-5 flex items-center justify-center font-bold text-xs hover:opacity-75">+</button>
+                                                </div>
+                                            </template>
+                                        </div>
                                     </div>
-                                </button>
+                                </div>
                             </template>
 
                             <template x-if="filteredStoks.length === 0">
@@ -326,12 +394,22 @@
                         </div>
                     </div>
 
-                    <!-- Panel Ringkasan Keranjang -->
+                    <!-- Panel Ringkasan Keranjang (Espresso Gold Receipt Style) -->
                     <div id="panel-keranjang"
-                        class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between h-fit space-y-4">
+                        class="espresso-card p-4 sm:p-5 rounded-2xl flex flex-col justify-between h-fit space-y-4">
                         <div>
-                            <h2 class="font-bold text-gray-800 border-b border-gray-100 pb-3 text-sm">Keranjang
-                                Transaksi</h2>
+                            <div class="flex items-center justify-between border-b border-dashed border-stone-200 dark:border-[#E5B567]/20 pb-3">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-[#B91C1C] dark:text-[#E5B567] shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 17.5v-11" />
+                                    </svg>
+                                    <h2 class="font-heading font-bold text-stone-900 dark:text-[#F8F4EE] text-sm">Struk Pesanan</h2>
+                                </div>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums border border-[#E5B567]/35 bg-[#E5B567]/15 text-stone-700 dark:text-[#E5B567]"
+                                    x-text="cartItems.reduce((sum, i) => sum + i.jumlah, 0) + ' Cup'"></span>
+                            </div>
 
                             <div class="divide-y divide-gray-100 max-h-72 overflow-y-auto my-2">
                                 <template x-for="item in cartItems" :key="item.produk_id">
@@ -360,16 +438,21 @@
                             </div>
                         </div>
 
-                        <div class="space-y-3 pt-3 border-t border-gray-100 text-xs">
+                        <div class="space-y-3 pt-3 border-t border-dashed border-stone-200 dark:border-[#E5B567]/20 text-xs">
                             <div>
-                                <label class="block font-medium text-gray-700 mb-1">Metode Pembayaran</label>
-                                <select x-model="metode"
-                                    @change="if (metode !== 'split') { bayarTunai = ''; bayarQris = ''; }"
-                                    class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-amber-500 bg-white">
-                                    <option value="tunai">Tunai (Cash)</option>
-                                    <option value="qris">QRIS / Non-Tunai</option>
-                                    <option value="split">Tunai &amp; QRIS (Split Payment)</option>
-                                </select>
+                                <label class="block font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Metode Pembayaran</label>
+                                <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl espresso-subcard">
+                                    @foreach (['tunai' => 'Tunai', 'qris' => 'QRIS', 'split' => 'Split'] as $mVal => $mLabel)
+                                        <button type="button"
+                                            @click="metode = '{{ $mVal }}'; if ('{{ $mVal }}' !== 'split') { bayarTunai = ''; bayarQris = ''; }"
+                                            :class="metode === '{{ $mVal }}'
+                                                ? 'bg-[#B91C1C]/20 dark:bg-[#B91C1C]/35 text-[#B91C1C] dark:text-[#F8F4EE] border border-[#EF4444]/60 font-bold'
+                                                : 'text-stone-500 dark:text-stone-400 font-medium border border-transparent hover:text-stone-800 dark:hover:text-[#F8F4EE]'"
+                                            class="py-1.5 px-2 rounded-lg text-xs transition text-center">
+                                            {{ $mLabel }}
+                                        </button>
+                                    @endforeach
+                                </div>
                             </div>
 
                             <!-- Form Input Khusus Opsi Split Payment -->
@@ -466,62 +549,121 @@
                             </template>
 
                             <div
-                                class="flex justify-between items-center text-sm font-bold pt-2 border-t border-gray-100">
-                                <span class="text-gray-700">Total:</span>
-                                <span class="text-amber-600 text-base tabular-nums">
-                                    Rp <span x-text="formatRp(totalHarga)"></span>
-                                </span>
-                            </div>
+                                class="flex justify-between items-center gap-3 pt-2 border-t border-stone-200 dark:border-[#E5B567]/20">
+                                <div>
+                                    <span class="text-xs text-stone-500 dark:text-stone-400 block">Total:</span>
+                                    <span class="font-heading font-bold text-[#B91C1C] dark:text-[#F8F4EE] text-base tabular-nums">
+                                        Rp <span x-text="formatRp(totalHarga)"></span>
+                                    </span>
+                                </div>
 
-                            <button type="button" @click="checkout()"
-                                :disabled="processing || cartItems.length === 0"
-                                class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white font-bold rounded-xl transition shadow-sm text-xs">
-                                <span x-show="!processing">Proses Transaksi</span>
-                                <span x-show="processing" x-cloak>Memproses...</span>
-                            </button>
+                                <button type="button" @click="checkout()"
+                                    :disabled="processing || cartItems.length === 0"
+                                    class="flex-1 py-2.5 px-4 espresso-btn-crimson disabled:opacity-45 text-white font-heading font-bold rounded-xl transition text-xs">
+                                    <span x-show="!processing">Proses Transaksi</span>
+                                    <span x-show="processing" x-cloak>Memproses...</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Floating Mobile Checkout Bar (Fixed GPU layer agar tidak patah-patah saat scroll) -->
+                <!-- Floating Mobile Checkout Bar (Positioned above fixed bottom nav) -->
                 <template x-if="cartItems.length > 0">
                     <div
-                        class="lg:hidden fixed bottom-3 left-4 right-4 z-30 bg-stone-900 dark:bg-slate-800 text-white p-3.5 rounded-2xl shadow-xl border border-amber-500/30 flex items-center justify-between gap-3 transform-gpu">
+                        class="lg:hidden fixed bottom-[72px] left-3.5 right-3.5 z-40 bg-[#1C1410]/95 backdrop-blur-md text-[#F8F4EE] p-3 rounded-2xl shadow-xl border border-[#E5B567]/35 flex items-center justify-between gap-3 transform-gpu">
                         <div>
-                            <span class="text-[10px] text-amber-300 font-bold uppercase block">
+                            <span class="text-[10px] text-[#E5B567] font-bold uppercase block">
                                 <span x-text="totalCup"></span> Cup di Keranjang
                             </span>
-                            <span class="text-base font-black tabular-nums">
+                            <span class="font-heading text-base font-bold tabular-nums">
                                 Rp <span x-text="formatRp(totalHarga)"></span>
                             </span>
                         </div>
                         <a href="#panel-keranjang"
-                            class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-stone-950 font-extrabold text-xs rounded-xl transition shrink-0">
+                            class="px-4 py-2 espresso-btn-crimson text-white font-bold text-xs rounded-xl transition shrink-0">
                             Bayar Sekarang
                         </a>
                     </div>
                 </template>
             </div>
 
-            <!-- Section 2: Tabel Log Riwayat Penjualan Lapak Ini -->
-            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+            <!-- Section 2: Riwayat Penjualan Hari Ini (Responsive Stacked Cards on Mobile + Table on Desktop) -->
+            <div class="espresso-card rounded-2xl overflow-hidden">
+                <div class="p-4 border-b border-stone-200 dark:border-[#E5B567]/20 flex justify-between items-center gap-2">
                     <div>
-                        <h2 class="font-bold text-sm text-gray-800">Riwayat Penjualan Hari Ini</h2>
-                        <p class="text-xs text-gray-500">Daftar transaksi harian yang berhasil diproses di lapak ini.
-                        </p>
+                        <h2 class="font-heading font-bold text-sm text-stone-900 dark:text-[#F8F4EE]">Riwayat Penjualan Hari Ini</h2>
+                        <p class="text-xs text-stone-500 dark:text-stone-400">Daftar transaksi harian yang berhasil diproses di lapak ini.</p>
                     </div>
                     <span
-                        class="px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg text-xs font-bold">
+                        class="px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums border border-[#E5B567]/35 bg-[#E5B567]/15 text-stone-700 dark:text-[#E5B567] shrink-0">
                         Total {{ $riwayatTransaksi->count() }} Transaksi
                     </span>
                 </div>
 
-                <div class="overflow-x-auto">
+                <!-- Mobile Stacked Card Rows (Expand Detail) -->
+                <div class="md:hidden divide-y divide-stone-200 dark:divide-[#E5B567]/15 text-xs">
+                    @forelse ($riwayatTransaksi as $tx)
+                        <div x-data="{ open: false }" class="p-4 space-y-2">
+                            <button type="button" @click="open = !open" class="w-full text-left flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="font-heading font-bold text-stone-900 dark:text-[#F8F4EE]">
+                                            #{{ $tx->nomor_transaksi ?? ($tx->kode_transaksi ?? $tx->id) }}
+                                        </span>
+                                        <span class="text-[11px] text-stone-400">
+                                            {{ $tx->created_at->format('H:i') }} WIB
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase
+                                            {{ strtolower($tx->metode_pembayaran) === 'qris'
+                                                ? 'bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30'
+                                                : (strtolower($tx->metode_pembayaran) === 'split'
+                                                    ? 'bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/30'
+                                                    : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30') }}">
+                                            {{ $tx->metode_pembayaran === 'split' ? 'Tunai & QRIS' : $tx->metode_pembayaran ?? 'Tunai' }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <span class="font-heading font-bold text-sm text-[#B91C1C] dark:text-[#E5B567] tabular-nums">
+                                        Rp {{ number_format($tx->total_harga ?? $tx->total, 0, ',', '.') }}
+                                    </span>
+                                    <svg class="w-4 h-4 text-stone-400 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+                                    </svg>
+                                </div>
+                            </button>
+
+                            <div x-show="open" x-transition.duration.150ms style="display: none;"
+                                class="pt-2.5 border-t border-dashed border-stone-200 dark:border-[#E5B567]/20 space-y-2">
+                                <div class="flex flex-wrap gap-1">
+                                    @foreach ($tx->details as $d)
+                                        <span class="inline-flex items-center px-2 py-0.5 espresso-subcard rounded-md text-[11px] text-stone-700 dark:text-stone-200">
+                                            {{ $d->produk->nama_produk ?? 'Produk' }} x<b class="ml-0.5">{{ $d->jumlah }}</b>
+                                        </span>
+                                    @endforeach
+                                </div>
+
+                                @if (strtolower($tx->metode_pembayaran) === 'split')
+                                    <p class="text-[11px] text-stone-400 tabular-nums">
+                                        Tunai: <b>Rp {{ number_format($tx->bayar_tunai ?? 0, 0, ',', '.') }}</b> • QRIS: <b>Rp {{ number_format($tx->bayar_qris ?? 0, 0, ',', '.') }}</b>
+                                    </p>
+                                @endif
+                            </div>
+                        </div>
+                    @empty
+                        <div class="py-8 text-center text-stone-400">
+                            Belum ada transaksi penjualan masuk hari ini.
+                        </div>
+                    @endforelse
+                </div>
+
+                <!-- Desktop Table -->
+                <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr
-                                class="bg-gray-50 border-b border-gray-100 text-gray-500 font-semibold uppercase whitespace-nowrap">
+                                class="border-b border-stone-200 dark:border-[#E5B567]/20 text-stone-500 dark:text-[#E5B567]/80 font-semibold uppercase whitespace-nowrap">
                                 <th class="py-3 px-4">Tanggal & Waktu</th>
                                 <th class="py-3 px-4">No. Transaksi</th>
                                 <th class="py-3 px-4">Detail Pesanan</th>
@@ -529,20 +671,20 @@
                                 <th class="py-3 px-4">Total Nominal</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-100 text-gray-700">
+                        <tbody class="divide-y divide-stone-200 dark:divide-[#E5B567]/15 text-stone-700 dark:text-stone-200">
                             @forelse ($riwayatTransaksi as $tx)
-                                <tr class="hover:bg-gray-50/50">
-                                    <td class="py-3 px-4 text-gray-500 whitespace-nowrap">
+                                <tr class="hover:bg-black/5 dark:hover:bg-white/5">
+                                    <td class="py-3 px-4 text-stone-500 dark:text-stone-400 whitespace-nowrap">
                                         {{ $tx->created_at->format('d/m/Y, H:i') }} WIB
                                     </td>
-                                    <td class="py-3 px-4 font-bold text-gray-900 whitespace-nowrap">
+                                    <td class="py-3 px-4 font-bold text-stone-900 dark:text-[#F8F4EE] whitespace-nowrap">
                                         #{{ $tx->nomor_transaksi ?? ($tx->kode_transaksi ?? $tx->id) }}
                                     </td>
                                     <td class="py-3 px-4">
                                         <div class="flex flex-wrap gap-1">
                                             @foreach ($tx->details as $d)
                                                 <span
-                                                    class="inline-flex items-center px-2 py-0.5 bg-gray-100 text-gray-700 rounded border border-gray-200 text-[11px]">
+                                                    class="inline-flex items-center px-2 py-0.5 espresso-subcard rounded text-[11px]">
                                                     {{ $d->produk->nama_produk ?? 'Produk' }}
                                                     x<b>{{ $d->jumlah }}</b>
                                                 </span>
@@ -551,33 +693,33 @@
                                     </td>
                                     <td class="py-3 px-4 whitespace-nowrap">
                                         <span
-                                            class="px-2 py-0.5 rounded text-[10px] font-bold uppercase 
+                                            class="px-2 py-0.5 rounded text-[10px] font-bold uppercase
                                             {{ strtolower($tx->metode_pembayaran) === 'qris'
-                                                ? 'bg-blue-50 text-blue-600 border border-blue-200'
+                                                ? 'bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30'
                                                 : (strtolower($tx->metode_pembayaran) === 'split'
-                                                    ? 'bg-purple-50 text-purple-600 border border-purple-200'
-                                                    : 'bg-emerald-50 text-emerald-600 border border-emerald-200') }}">
+                                                    ? 'bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/30'
+                                                    : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30') }}">
                                             {{ $tx->metode_pembayaran === 'split' ? 'Tunai & QRIS' : $tx->metode_pembayaran ?? 'Tunai' }}
                                         </span>
 
                                         @if (strtolower($tx->metode_pembayaran) === 'split')
-                                            <div class="text-[10px] text-gray-500 mt-1 space-y-0.5">
-                                                <div>Tunai: <b class="text-gray-700">Rp
+                                            <div class="text-[10px] text-stone-400 mt-1 space-y-0.5">
+                                                <div>Tunai: <b class="text-stone-700 dark:text-stone-200">Rp
                                                         {{ number_format($tx->bayar_tunai ?? 0, 0, ',', '.') }}</b>
                                                 </div>
-                                                <div>QRIS: <b class="text-gray-700">Rp
+                                                <div>QRIS: <b class="text-stone-700 dark:text-stone-200">Rp
                                                         {{ number_format($tx->bayar_qris ?? 0, 0, ',', '.') }}</b>
                                                 </div>
                                             </div>
                                         @endif
                                     </td>
-                                    <td class="py-3 px-4 font-extrabold text-amber-600 whitespace-nowrap">
+                                    <td class="py-3 px-4 font-extrabold text-[#B91C1C] dark:text-[#E5B567] tabular-nums whitespace-nowrap">
                                         Rp {{ number_format($tx->total_harga ?? $tx->total, 0, ',', '.') }}
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="py-8 text-center text-gray-400">
+                                    <td colspan="5" class="py-8 text-center text-stone-400">
                                         Belum ada transaksi penjualan masuk hari ini.
                                     </td>
                                 </tr>

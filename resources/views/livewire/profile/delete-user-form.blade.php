@@ -23,56 +23,60 @@ new class extends Component
     }
 }; ?>
 
-<section class="space-y-6">
-    <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Delete Account') }}
+<section class="space-y-4">
+    <header class="border-b border-stone-200 dark:border-[#E5B567]/20 pb-3">
+        <h2 class="font-heading text-sm uppercase tracking-wider font-bold text-rose-600 dark:text-rose-400">
+            Hapus Akun
         </h2>
 
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.') }}
+        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+            Setelah akun dihapus, seluruh data terkait akun ini akan dihapus secara permanen.
         </p>
     </header>
 
-    <x-danger-button
+    <button type="button"
         x-data=""
         x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')"
-    >{{ __('Delete Account') }}</x-danger-button>
+        class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 border border-rose-500/35 font-bold text-xs transition">
+        Hapus Akun
+    </button>
 
     <x-modal name="confirm-user-deletion" :show="$errors->isNotEmpty()" focusable>
-        <form wire:submit="deleteUser" class="p-6">
+        <form wire:submit="deleteUser" class="p-6 espresso-card rounded-2xl">
 
-            <h2 class="text-lg font-medium text-gray-900">
-                {{ __('Are you sure you want to delete your account?') }}
+            <h2 class="font-heading text-base font-bold text-stone-900 dark:text-[#F8F4EE]">
+                Yakin ingin menghapus akun ini?
             </h2>
 
-            <p class="mt-1 text-sm text-gray-600">
-                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
+            <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                Masukkan kata sandi Anda untuk mengonfirmasi penghapusan akun secara permanen.
             </p>
 
-            <div class="mt-6">
-                <x-input-label for="password" value="{{ __('Password') }}" class="sr-only" />
+            <div class="mt-4">
+                <label for="password" class="sr-only">Kata Sandi</label>
 
-                <x-text-input
+                <input
                     wire:model="password"
                     id="password"
                     name="password"
                     type="password"
-                    class="mt-1 block w-3/4"
-                    placeholder="{{ __('Password') }}"
+                    class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm border border-stone-200 dark:!border-[#E5B567]/25 bg-white dark:!bg-[#140E0B] text-stone-900 dark:text-[#F8F4EE]"
+                    placeholder="Kata Sandi"
                 />
 
-                <x-input-error :messages="$errors->get('password')" class="mt-2" />
+                <x-input-error :messages="$errors->get('password')" class="mt-1.5" />
             </div>
 
-            <div class="mt-6 flex justify-end">
-                <x-secondary-button x-on:click="$dispatch('close')">
-                    {{ __('Cancel') }}
-                </x-secondary-button>
+            <div class="mt-5 flex justify-end gap-2">
+                <button type="button" x-on:click="$dispatch('close')"
+                    class="px-4 py-2 rounded-xl espresso-subcard text-stone-700 dark:text-stone-300 font-bold text-xs">
+                    Batal
+                </button>
 
-                <x-danger-button class="ms-3">
-                    {{ __('Delete Account') }}
-                </x-danger-button>
+                <button type="submit"
+                    class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition">
+                    Ya, Hapus Akun
+                </button>
             </div>
         </form>
     </x-modal>

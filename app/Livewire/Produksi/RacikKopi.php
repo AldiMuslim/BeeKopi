@@ -427,13 +427,36 @@ class RacikKopi extends Component
             ->orderBy('nama_produk', 'asc')
             ->get();
 
-        // Histori Batch Peracikan (Filter Log Pemakaian khusus Peracikan)
-        $historiPeracikan = RiwayatBahanBaku::with(['bahanBaku', 'user'])
+        // Histori Batch Peracikan dikelompokkan per produk/batch yang dibuat
+        $rawHistori = RiwayatBahanBaku::with(['bahanBaku', 'user'])
             ->where('jenis', 'keluar')
             ->where('keterangan', 'like', 'Peracikan Batch%')
             ->latest()
-            ->take(20)
+            ->take(60)
             ->get();
+
+        $historiPeracikan = $rawHistori
+            ->groupBy(fn($log) => $log->created_at->format('Y-m-d H:i:s') . '|' . ($log->user_id ?? 0) . '|' . $log->keterangan)
+            ->take(15)
+            ->map(function ($group) {
+                $first = $group->first();
+                $label = \Illuminate\Support\Str::after($first->keterangan ?? '', 'Peracikan Batch ');
+
+                return [
+                    'waktu'        => $first->created_at,
+                    'keterangan'   => $first->keterangan,
+                    'produk_label' => $label ?: $first->keterangan,
+                    'operator'     => $first->user->name ?? 'System',
+                    'bahans'       => $group->map(function ($item) {
+                        $dec = $item->jumlah == floor($item->jumlah) ? 0 : 2;
+                        return [
+                            'nama'        => $item->bahanBaku->nama_bahan ?? '-',
+                            'jumlah_text' => '-' . number_format($item->jumlah, $dec, ',', '.') . ' ' . $item->satuan,
+                        ];
+                    })->values()->all(),
+                ];
+            })
+            ->values();
 
         return view('livewire.produksi.racik-kopi', [
             'produks'          => $produks,

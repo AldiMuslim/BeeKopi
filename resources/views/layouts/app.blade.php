@@ -17,8 +17,10 @@
     <link rel="apple-touch-icon" href="{{ asset('images/pwa-192.png') }}">
 
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800,900&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer data-navigate-once></script>
 
     <!-- Script Anti-Flicker Dark Mode & Handler Global -->
     <script>
@@ -157,7 +159,7 @@
         @endif
 
         <!-- Page Content -->
-        <main>
+        <main class="{{ in_array(Auth::user()?->role?->nama, ['sales', 'produksi', 'management', 'admin']) ? 'pb-28 md:pb-0' : '' }}">
             {{ $slot }}
         </main>
     </div>

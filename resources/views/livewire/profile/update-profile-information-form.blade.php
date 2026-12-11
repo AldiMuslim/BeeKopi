@@ -63,52 +63,57 @@ new class extends Component
 }; ?>
 
 <section>
-    <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Profile Information') }}
+    <header class="border-b border-stone-200 dark:border-[#E5B567]/20 pb-3">
+        <h2 class="font-heading text-sm uppercase tracking-wider font-bold text-[#B91C1C] dark:text-[#E5B567]">
+            Informasi Profil
         </h2>
 
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __("Update your account's profile information and email address.") }}
+        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+            Perbarui nama tampilan dan alamat email akun Anda.
         </p>
     </header>
 
-    <form wire:submit="updateProfileInformation" class="mt-6 space-y-6">
+    <form wire:submit="updateProfileInformation" class="mt-5 space-y-4">
         <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input wire:model="name" id="name" name="name" type="text" class="mt-1 block w-full" required autofocus autocomplete="name" />
-            <x-input-error class="mt-2" :messages="$errors->get('name')" />
+            <label for="name" class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Nama Lengkap</label>
+            <input wire:model="name" id="name" name="name" type="text" required autofocus autocomplete="name"
+                class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm border border-stone-200 dark:!border-[#E5B567]/25 bg-white dark:!bg-[#140E0B] text-stone-900 dark:text-[#F8F4EE] focus:ring-2 focus:ring-[#B91C1C]" />
+            <x-input-error class="mt-1.5" :messages="$errors->get('name')" />
         </div>
 
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="email" id="email" name="email" type="email" class="mt-1 block w-full" required autocomplete="username" />
-            <x-input-error class="mt-2" :messages="$errors->get('email')" />
+            <label for="email" class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Email</label>
+            <input wire:model="email" id="email" name="email" type="email" required autocomplete="username"
+                class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm border border-stone-200 dark:!border-[#E5B567]/25 bg-white dark:!bg-[#140E0B] text-stone-900 dark:text-[#F8F4EE] focus:ring-2 focus:ring-[#B91C1C]" />
+            <x-input-error class="mt-1.5" :messages="$errors->get('email')" />
 
             @if (auth()->user() instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! auth()->user()->hasVerifiedEmail())
                 <div>
-                    <p class="text-sm mt-2 text-gray-800">
-                        {{ __('Your email address is unverified.') }}
+                    <p class="text-xs mt-2 text-stone-700 dark:text-stone-300">
+                        Email Anda belum terverifikasi.
 
-                        <button wire:click.prevent="sendVerification" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                            {{ __('Click here to re-send the verification email.') }}
+                        <button wire:click.prevent="sendVerification" class="underline text-xs text-[#B91C1C] dark:text-[#E5B567] hover:opacity-80 rounded-md focus:outline-none">
+                            Klik di sini untuk kirim ulang email verifikasi.
                         </button>
                     </p>
 
                     @if (session('status') === 'verification-link-sent')
-                        <p class="mt-2 font-medium text-sm text-green-600">
-                            {{ __('A new verification link has been sent to your email address.') }}
+                        <p class="mt-2 font-medium text-xs text-emerald-600 dark:text-emerald-400">
+                            Link verifikasi baru telah dikirim ke alamat email Anda.
                         </p>
                     @endif
                 </div>
             @endif
         </div>
 
-        <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
+        <div class="flex items-center gap-3 pt-1">
+            <button type="submit"
+                class="px-5 py-2.5 espresso-btn-crimson text-white font-heading font-bold text-xs rounded-xl transition">
+                Simpan Perubahan
+            </button>
 
-            <x-action-message class="me-3" on="profile-updated">
-                {{ __('Saved.') }}
+            <x-action-message class="text-xs font-semibold text-emerald-600 dark:text-emerald-400" on="profile-updated">
+                Tersimpan.
             </x-action-message>
         </div>
     </form>

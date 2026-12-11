@@ -38,43 +38,49 @@ new class extends Component {
 }; ?>
 
 <section>
-    <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Update Password') }}
+    <header class="border-b border-stone-200 dark:border-[#E5B567]/20 pb-3">
+        <h2 class="font-heading text-sm uppercase tracking-wider font-bold text-[#B91C1C] dark:text-[#E5B567]">
+            Ubah Kata Sandi
         </h2>
 
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __('Ensure your account is using a long, random password to stay secure.') }}
+        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+            Gunakan kata sandi yang kuat agar akun tetap aman.
         </p>
     </header>
 
-    <form wire:submit="updatePassword" class="mt-6 space-y-6">
+    <form wire:submit="updatePassword" class="mt-5 space-y-4">
         <div>
-            <x-input-label for="update_password_current_password" :value="__('Current Password')" />
-            <x-text-input wire:model="current_password" id="update_password_current_password" name="current_password"
-                type="password" class="mt-1 block w-full" autocomplete="current-password" />
-            <x-input-error :messages="$errors->get('current_password')" class="mt-2" />
+            <label for="update_password_current_password" class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Kata Sandi Saat Ini</label>
+            <input wire:model="current_password" id="update_password_current_password" name="current_password"
+                type="password" autocomplete="current-password"
+                class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm border border-stone-200 dark:!border-[#E5B567]/25 bg-white dark:!bg-[#140E0B] text-stone-900 dark:text-[#F8F4EE] focus:ring-2 focus:ring-[#B91C1C]" />
+            <x-input-error :messages="$errors->get('current_password')" class="mt-1.5" />
         </div>
 
         <div>
-            <x-input-label for="update_password_password" :value="__('New Password')" />
-            <x-text-input wire:model="password" id="update_password_password" name="password" type="password"
-                class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            <label for="update_password_password" class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Kata Sandi Baru</label>
+            <input wire:model="password" id="update_password_password" name="password" type="password"
+                autocomplete="new-password"
+                class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm border border-stone-200 dark:!border-[#E5B567]/25 bg-white dark:!bg-[#140E0B] text-stone-900 dark:text-[#F8F4EE] focus:ring-2 focus:ring-[#B91C1C]" />
+            <x-input-error :messages="$errors->get('password')" class="mt-1.5" />
         </div>
 
         <div>
-            <x-input-label for="update_password_password_confirmation" :value="__('Confirm Password')" />
-            <x-text-input wire:model="password_confirmation" id="update_password_password_confirmation"
-                name="password_confirmation" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+            <label for="update_password_password_confirmation" class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">Konfirmasi Kata Sandi Baru</label>
+            <input wire:model="password_confirmation" id="update_password_password_confirmation"
+                name="password_confirmation" type="password" autocomplete="new-password"
+                class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm border border-stone-200 dark:!border-[#E5B567]/25 bg-white dark:!bg-[#140E0B] text-stone-900 dark:text-[#F8F4EE] focus:ring-2 focus:ring-[#B91C1C]" />
+            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-1.5" />
         </div>
 
-        <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
+        <div class="flex items-center gap-3 pt-1">
+            <button type="submit"
+                class="px-5 py-2.5 espresso-btn-crimson text-white font-heading font-bold text-xs rounded-xl transition">
+                Perbarui Kata Sandi
+            </button>
 
-            <x-action-message class="me-3" on="password-updated">
-                {{ __('Saved.') }}
+            <x-action-message class="text-xs font-semibold text-emerald-600 dark:text-emerald-400" on="password-updated">
+                Tersimpan.
             </x-action-message>
         </div>
     </form>

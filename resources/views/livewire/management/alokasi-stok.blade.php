@@ -1,485 +1,624 @@
-<div>
-    <div class="p-4 sm:p-6 bg-gray-50 min-h-screen print:bg-white print:p-0">
-        <div class="max-w-7xl mx-auto space-y-6 print:hidden">
+<div class="min-h-screen pb-12 print:bg-white print:p-0">
+    {{-- KONTEN UTAMA (HIDDEN SAAT PRINT) --}}
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 sm:pt-4 space-y-6 print:hidden">
 
-            <!-- Header Page -->
-            <div>
-                <h1 class="text-xl font-bold text-gray-800">Alokasi & Distribusi Stok</h1>
-                <p class="text-xs text-gray-500">Kirim produk siap jual dari Gudang Pusat ke armada lapak cabang.</p>
-            </div>
-
-            <!-- Toast Notification Bridge -->
-            <x-flash-toast />
-
-            <!-- Section 1: Form Alokasi Pengiriman Stok Ke Lapak -->
-            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 space-y-4 text-xs">
-                <div
-                    class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-3">
-                    <div>
-                        <h2 class="font-bold text-xs uppercase tracking-wider text-amber-600">Form Alokasi Pengiriman
-                            Stok</h2>
-                        <p class="text-[11px] text-gray-400">Pilih armada lapak tujuan dan isi jumlah cup yang akan
-                            dikirim pada daftar menu di bawah.</p>
+        {{-- UNIFIED HERO HEADER --}}
+        <div class="rounded-2xl p-5 sm:p-6 bg-white/80 dark:bg-transparent border border-stone-200/80 dark:border-[#E5B567]/20 shadow-sm dark:shadow-none transition-colors">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase bg-amber-100 text-amber-800 dark:bg-[#E5B567]/15 dark:text-[#E5B567] border border-amber-200 dark:border-[#E5B567]/30 mb-2.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-500 dark:bg-[#E5B567] animate-pulse"></span>
+                        DISTRIBUSI GUDANG PUSAT
                     </div>
-                    <div class="shrink-0">
-                        <span
-                            class="px-3 py-1.5 bg-amber-50 text-amber-800 font-extrabold border border-amber-200 rounded-lg text-xs shadow-sm">
-                            Total Alokasi: {{ $this->totalCupDikirim }} Cup
-                        </span>
-                    </div>
+                    <h1 class="font-heading text-2xl sm:text-3xl font-bold text-stone-900 dark:text-[#F8F4EE] tracking-tight">
+                        Alokasi &amp; Distribusi Stok
+                    </h1>
+                    <p class="mt-1 text-sm text-stone-600 dark:text-[#C8B9A6]">
+                        Kirim stok cup jadi dari Gudang Pusat ke Lapak tujuan dan pantau status penerimaan di lapangan.
+                    </p>
                 </div>
 
-                <form wire:submit.prevent="kirimStok" class="space-y-4">
-
-                    <!-- Top Controls: Lapak & Search Bar Produk -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block font-bold text-gray-700 mb-1">Pilih Lapak Cabang Tujuan:</label>
-                            <select wire:model.live="lapak_id"
-                                class="w-full pl-3.5 pr-9 py-2 border rounded-lg focus:ring-2 focus:ring-amber-500 bg-white font-semibold text-gray-800">
-                                <option value="">-- Pilih Armada Lapak --</option>
-                                @foreach ($lapaks as $l)
-                                    <option value="{{ $l->id }}">{{ $l->nama_lapak }}</option>
-                                @endforeach
-                            </select>
-                            @error('lapak_id')
-                                <span class="text-rose-500 text-[11px] block mt-1 font-semibold">{{ $message }}</span>
-                            @enderror
-                        </div>
-
-                        <div>
-                            <label class="block font-bold text-gray-700 mb-1">Cari Menu Produk Gudang:</label>
-                            <div class="relative">
-                                <input type="text" wire:model.live.debounce.250ms="search_produk"
-                                    placeholder="Ketik nama menu kopi atau kategori..."
-                                    class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-amber-500 bg-white text-xs pr-8">
-                                @if ($search_produk)
-                                    <button type="button" wire:click="$set('search_produk', '')"
-                                        class="absolute right-2.5 top-2 text-gray-400 hover:text-gray-600 font-bold">&times;</button>
-                                @endif
-                            </div>
-                        </div>
+                <div class="flex items-center gap-2.5 self-start sm:self-center">
+                    <div class="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-[#1C1410]/80 border border-stone-200 dark:border-[#E5B567]/25 text-xs font-semibold text-stone-700 dark:text-[#F8F4EE] tabular-nums">
+                        <span class="text-stone-500 dark:text-[#C8B9A6] font-normal">Dalam Transit:</span>
+                        <span class="ml-1 text-amber-600 dark:text-[#E5B567] font-bold">{{ $countTransit ?? 0 }}</span>
                     </div>
-
-                    <!-- Direct List Semua Menu Kopi Aktif dengan Validasi Max -->
-                    <div class="space-y-2">
-                        <label class="block font-bold text-gray-700">Daftar Menu Siap Jual (Gudang Pusat):</label>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-96 overflow-y-auto pr-1">
-                            @forelse ($produks as $p)
-                                @php
-                                    $valInput = (int) ($jumlah_cup[$p->id] ?? 0);
-                                    $isOver = $valInput > $p->stok_pusat;
-                                    $sisaLapak = $lapak_id ? (int) ($stokLapakMap[$p->id] ?? 0) : null;
-                                @endphp
-                                <div
-                                    class="p-3 rounded-xl border transition {{ $isOver ? 'bg-rose-50 border-rose-300' : 'bg-gray-50/80 border-gray-100 hover:border-gray-200' }} flex items-center justify-between gap-3">
-                                    <div class="space-y-0.5 min-w-0">
-                                        <span
-                                            class="text-[10px] text-gray-400 uppercase font-semibold block">{{ $p->kategori }}</span>
-                                        <h3 class="font-bold text-gray-800 truncate text-xs">{{ $p->nama_produk }}</h3>
-                                        <p class="text-[11px] text-gray-500">
-                                            Stok Gudang: <b
-                                                class="{{ $p->stok_pusat > 0 ? 'text-amber-600' : 'text-rose-500' }}">{{ $p->stok_pusat }}
-                                                cup</b>
-                                        </p>
-                                        @if ($sisaLapak !== null)
-                                            <p class="text-[11px] text-gray-500">
-                                                Stok Lapak: <b
-                                                    class="{{ $sisaLapak > 5 ? 'text-emerald-600' : ($sisaLapak > 0 ? 'text-amber-600' : 'text-rose-500') }}">{{ $sisaLapak }}
-                                                    cup</b>
-                                            </p>
-                                        @endif
-                                    </div>
-
-                                    <div class="w-28 shrink-0">
-                                        <label class="block text-[10px] font-semibold text-gray-500 mb-0.5">Dikirim
-                                            (Cup)</label>
-                                        <input type="number" min="0" max="{{ $p->stok_pusat }}"
-                                            wire:model.live.debounce.350ms="jumlah_cup.{{ $p->id }}" placeholder="0"
-                                            onfocus="this.select()"
-                                            class="w-full px-2.5 py-1.5 border rounded-lg focus:ring-2 bg-white font-black text-center text-xs {{ $isOver ? 'border-rose-500 text-rose-700 focus:ring-rose-500' : 'border-gray-200 text-gray-800 focus:ring-amber-500' }}">
-                                        @if ($isOver)
-                                            <span
-                                                class="text-[9px] text-rose-600 font-bold block text-center mt-0.5">Melebihi
-                                                Stok!</span>
-                                        @endif
-                                    </div>
-                                </div>
-                            @empty
-                                <div class="col-span-full py-8 text-center text-gray-400 italic">Tidak ada menu produk
-                                    aktif yang cocok dengan pencarian.</div>
-                            @endforelse
-                        </div>
-                    </div>
-
-                    <!-- Catatan Pengiriman -->
-                    <div>
-                        <label class="block font-bold text-gray-700 mb-1">Catatan Pengiriman (Opsional):</label>
-                        <input type="text" wire:model="catatan"
-                            placeholder="Contoh: Titip termos es batu tambahan dan kantong plastik"
-                            class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-amber-500 bg-white">
-                    </div>
-
-                    <!-- Submit Button dengan Proteksi Loading & Double Submit -->
-                    <div class="pt-2 flex justify-end">
-                        <button type="submit" wire:loading.attr="disabled"
-                            class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2">
-                            <span wire:loading.remove wire:target="kirimStok">Proses & Kirim Stok Ke Lapak
-                                ({{ $this->totalCupDikirim }} Cup)</span>
-                            <span wire:loading wire:target="kirimStok" class="flex items-center gap-1.5">
-                                <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10"
-                                        stroke="currentColor" stroke-width="4"></circle>
-                                    <path class="opacity-75" fill="currentColor"
-                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                                    </path>
-                                </svg>
-                                Memproses Alokasi...
-                            </span>
-                        </button>
-                    </div>
-                </form>
-            </div>
-
-            <!-- Section 2: Tabel Histori Pengiriman Stok Pusat -->
-            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                <div
-                    class="p-4 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gray-50/50">
-                    <div>
-                        <h2 class="font-bold text-xs uppercase text-gray-700">Histori Pengiriman Stok Pusat</h2>
-                        <p class="text-[11px] text-gray-400">Klik baris atau tombol detail untuk melihat rincian
-                            pengiriman, status transit, atau surat jalan.</p>
-                    </div>
-
-                    <!-- Filter Control Bar: Tabs & Inputs -->
-                    <div class="flex flex-wrap items-center gap-2 text-xs">
-                        <!-- Tab Counters -->
-                        <div class="flex bg-gray-200/70 p-1 rounded-lg">
-                            <button wire:click="filterStatusTab('pending')"
-                                class="px-2.5 py-1 rounded-md font-bold transition flex items-center gap-1 {{ $filter_status === 'pending' ? 'bg-amber-600 text-white' : 'text-gray-600 hover:text-gray-900' }}">
-                                <span>Transit</span>
-                                <span
-                                    class="px-1.5 py-0.2 rounded-full text-[9px] {{ $filter_status === 'pending' ? 'bg-amber-800 text-amber-100' : 'bg-gray-300 text-gray-700' }}">{{ $countTransit }}</span>
-                            </button>
-                            <button wire:click="filterStatusTab('diterima')"
-                                class="px-2.5 py-1 rounded-md font-bold transition flex items-center gap-1 {{ $filter_status === 'diterima' ? 'bg-emerald-600 text-white' : 'text-gray-600 hover:text-gray-900' }}">
-                                <span>Diterima</span>
-                                <span
-                                    class="px-1.5 py-0.2 rounded-full text-[9px] {{ $filter_status === 'diterima' ? 'bg-emerald-800 text-emerald-100' : 'bg-gray-300 text-gray-700' }}">{{ $countDiterima }}</span>
-                            </button>
-                            <button wire:click="filterStatusTab('ditolak')"
-                                class="px-2.5 py-1 rounded-md font-bold transition flex items-center gap-1 {{ $filter_status === 'ditolak' ? 'bg-rose-600 text-white' : 'text-gray-600 hover:text-gray-900' }}">
-                                <span>Ditolak / Retur</span>
-                                <span
-                                    class="px-1.5 py-0.2 rounded-full text-[9px] {{ $filter_status === 'ditolak' ? 'bg-rose-800 text-rose-100' : 'bg-gray-300 text-gray-700' }}">{{ $countDitolak }}</span>
-                            </button>
-                        </div>
-
-                        <!-- Dropdown Lapak -->
-                        <select wire:model.live="filter_lapak"
-                            class="px-2.5 py-1.5 border rounded-lg bg-white font-semibold text-gray-700">
-                            <option value="">Semua Lapak</option>
-                            @foreach ($lapaks as $l)
-                                <option value="{{ $l->id }}">{{ $l->nama_lapak }}</option>
-                            @endforeach
-                        </select>
-
-                        <!-- Search Kode -->
-                        <input type="text" wire:model.live.debounce.300ms="search_distribusi"
-                            placeholder="Cari Kode DST..." class="px-2.5 py-1.5 border rounded-lg bg-white">
-
-                        @if ($filter_status || $filter_lapak || $search_distribusi)
-                            <button wire:click="resetFilterTable"
-                                class="px-2.5 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold rounded-lg transition">Reset</button>
-                        @endif
-                    </div>
-                </div>
-
-                <div class="overflow-x-auto text-xs">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr
-                                class="bg-gray-50 border-b border-gray-100 text-gray-500 font-semibold uppercase whitespace-nowrap">
-                                <th class="py-3 px-4">Kode / Tanggal</th>
-                                <th class="py-3 px-4">Lapak Tujuan</th>
-                                <th class="py-3 px-4">Rincian Menu Dikirim</th>
-                                <th class="py-3 px-4">Pengirim (Manajemen)</th>
-                                <th class="py-3 px-4">Penerima (Sales)</th>
-                                <th class="py-3 px-4">Status</th>
-                                <th class="py-3 px-4 text-center">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-100 text-gray-700">
-                            @forelse ($distribusis as $dst)
-                                <tr class="hover:bg-amber-50/40 cursor-pointer transition"
-                                    wire:click="bukaDetail({{ $dst->id }})">
-                                    <td class="py-3 px-4 whitespace-nowrap">
-                                        <span
-                                            class="font-bold text-gray-900 block">#{{ $dst->kode_distribusi }}</span>
-                                        <span
-                                            class="text-gray-400 text-[11px]">{{ \Carbon\Carbon::parse($dst->tanggal)->format('d M Y') }}</span>
-                                    </td>
-                                    <td class="py-3 px-4 font-bold text-gray-800 whitespace-nowrap">
-                                        {{ $dst->lapak->nama_lapak ?? '-' }}
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <div class="flex flex-wrap gap-1">
-                                            @foreach ($dst->details as $det)
-                                                <span
-                                                    class="inline-flex items-center px-2 py-0.5 bg-amber-50 text-amber-800 rounded border border-amber-200 text-[11px]">
-                                                    {{ $det->produk->nama_produk ?? 'Produk' }}:
-                                                    <b>&nbsp;{{ $det->jumlah_cup }} cup</b>
-                                                </span>
-                                            @endforeach
-                                        </div>
-                                        @if ($dst->catatan)
-                                            <p class="text-[10px] text-gray-400 mt-1 italic">Ket: {{ $dst->catatan }}
-                                            </p>
-                                        @endif
-                                    </td>
-                                    <td class="py-3 px-4 text-gray-600 whitespace-nowrap">
-                                        {{ $dst->pengirim->name ?? 'Manajer Bee Kopi' }}
-                                    </td>
-                                    <td class="py-3 px-4 text-gray-600 whitespace-nowrap">
-                                        {{ $dst->penerima->name ?? '-' }}
-                                    </td>
-                                    <td class="py-3 px-4 whitespace-nowrap">
-                                        @if ($dst->status === 'diterima')
-                                            <span
-                                                class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded-full text-[10px]">Diterima</span>
-                                        @elseif ($dst->status === 'ditolak')
-                                            <span
-                                                class="px-2.5 py-0.5 bg-rose-100 text-rose-800 font-bold rounded-full text-[10px]">Ditolak
-                                                Sales</span>
-                                        @elseif ($dst->status === 'retur_selesai')
-                                            <span
-                                                class="px-2.5 py-0.5 bg-purple-100 text-purple-800 font-bold rounded-full text-[10px]">Retur
-                                                Selesai</span>
-                                        @else
-                                            <span
-                                                class="px-2.5 py-0.5 bg-amber-100 text-amber-800 font-bold rounded-full text-[10px]">Dalam
-                                                Transit</span>
-                                        @endif
-                                    </td>
-                                    <td class="py-3 px-4 text-center whitespace-nowrap"
-                                        onclick="event.stopPropagation()">
-                                        <div class="flex items-center justify-center gap-1.5">
-                                            <button wire:click="bukaDetail({{ $dst->id }})"
-                                                class="px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold rounded text-[11px]">
-                                                Detail
-                                            </button>
-
-                                            @if ($dst->status === 'pending')
-                                                <button wire:click="batalkanPengiriman({{ $dst->id }})"
-                                                    wire:confirm="Yakin ingin membatalkan pengiriman stok ini? Stok akan dikembalikan ke Gudang Pusat."
-                                                    class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded text-[11px] border border-rose-200">
-                                                    Batal Kirim
-                                                </button>
-                                            @elseif ($dst->status === 'ditolak')
-                                                <button wire:click="prosesReturStokDitolak({{ $dst->id }})"
-                                                    wire:confirm="Kembalikan kuantitas stok yang ditolak Sales ini ke Gudang Pusat?"
-                                                    class="px-2.5 py-1 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded text-[11px] shadow-sm">
-                                                    Restok Retur
-                                                </button>
-                                            @endif
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="7" class="py-8 text-center text-gray-400 italic">Belum ada riwayat
-                                        alokasi stok.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-                <div class="p-4 border-t border-gray-100">
-                    {{ $distribusis->links() }}
                 </div>
             </div>
-
         </div>
 
-        <!-- MODAL CARD RINCIAN & SURAT JALAN PENGIRIMAN -->
-        @if ($selectedDistribusi)
-            <div
-                class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 backdrop-blur-sm p-4 print:p-0 print:bg-white print:fixed print:inset-0">
-                <div
-                    class="bg-white w-full max-w-lg rounded-2xl shadow-xl overflow-hidden space-y-0 animate-in fade-in zoom-in duration-150 print:shadow-none print:w-full print:max-w-none">
+        {{-- FLASH MESSAGE --}}
+        @if (session()->has('success'))
+            <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 5000)"
+                 class="rounded-2xl p-4 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <svg class="w-5 h-5 shrink-0 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="text-sm font-medium">{{ session('success') }}</span>
+                </div>
+                <button type="button" @click="show = false" class="text-emerald-600 dark:text-emerald-400 hover:opacity-75 p-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+        @endif
 
-                    <!-- Modal Header (Tampil Saat Normal & Cetak) -->
-                    <div
-                        class="p-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between print:bg-white print:border-b-2 print:border-gray-800">
-                        <div>
-                            <span
-                                class="text-[10px] font-bold uppercase tracking-wider text-amber-600 block print:text-gray-700">Surat
-                                Jalan / Bukti Pengiriman Stok</span>
-                            <h3 class="text-base font-extrabold text-gray-900">
-                                #{{ $selectedDistribusi->kode_distribusi }}</h3>
-                        </div>
-                        <button wire:click="tutupDetail"
-                            class="text-gray-400 hover:text-gray-600 font-bold text-lg p-1 print:hidden">&times;</button>
+        @if (session()->has('error'))
+            <div x-data="{ show: true }" x-show="show"
+                 class="rounded-2xl p-4 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-500/40 text-red-800 dark:text-red-200 flex items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <svg class="w-5 h-5 shrink-0 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="text-sm font-medium">{{ session('error') }}</span>
+                </div>
+                <button type="button" @click="show = false" class="text-red-600 dark:text-red-400 hover:opacity-75 p-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+        @endif
+
+        {{-- SECTION 1: FORM ALOKASI PENGIRIMAN STOK --}}
+        <div class="espresso-card rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-stone-200 dark:border-[#E5B567]/15">
+                <div>
+                    <h2 class="font-heading text-lg font-bold text-stone-900 dark:text-[#F8F4EE] flex items-center gap-2">
+                        <svg class="w-5 h-5 text-red-700 dark:text-[#E5B567]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                        </svg>
+                        Form Alokasi Pengiriman Stok
+                    </h2>
+                    <p class="text-xs text-stone-500 dark:text-[#C8B9A6] mt-0.5">
+                        Pilih lapak tujuan dan masukkan jumlah cup yang dikirim dari stok pusat.
+                    </p>
+                </div>
+
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 dark:bg-[#E5B567]/15 border border-amber-200 dark:border-[#E5B567]/30 self-start sm:self-center">
+                    <span class="text-xs text-stone-600 dark:text-[#C8B9A6]">Total Dikirim:</span>
+                    <span class="font-heading text-sm font-bold text-amber-700 dark:text-[#E5B567] tabular-nums">
+                        {{ number_format($this->totalCupDikirim) }} Cup
+                    </span>
+                </div>
+            </div>
+
+            <form wire:submit.prevent="kirimStok" class="space-y-5">
+                {{-- PILIH LAPAK & CARI MENU --}}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-[#C8B9A6] mb-2">
+                            Lapak Tujuan <span class="text-red-500">*</span>
+                        </label>
+                        <select wire:model.live="lapak_id"
+                                class="w-full rounded-xl bg-white dark:bg-[#1C1410]/90 border border-stone-300 dark:border-[#E5B567]/25 text-sm text-stone-900 dark:text-[#F8F4EE] px-4 py-3 focus:ring-2 focus:ring-red-600 dark:focus:ring-[#E5B567] focus:border-transparent transition">
+                            <option value="">-- Pilih Lapak Tujuan --</option>
+                            @foreach ($lapaks as $lapak)
+                                <option value="{{ $lapak->id }}">{{ $lapak->nama_lapak }} @if(!empty($lapak->lokasi))({{ $lapak->lokasi }})@endif</option>
+                            @endforeach
+                        </select>
+                        @error('lapak_id')
+                            <p class="mt-1.5 text-xs text-red-600 dark:text-red-400 font-medium">{{ $message }}</p>
+                        @enderror
                     </div>
 
-                    <!-- Modal Body -->
-                    <div
-                        class="p-5 space-y-4 text-xs max-h-[80vh] overflow-y-auto print:max-h-none print:overflow-visible">
-                        <!-- Status & Metadata -->
-                        <div
-                            class="grid grid-cols-2 gap-3 p-3 bg-gray-50 rounded-xl border border-gray-100 print:bg-white print:border-gray-300">
-                            <div>
-                                <span class="text-gray-400 text-[10px] block print:text-gray-600">Lapak Tujuan</span>
-                                <span
-                                    class="font-extrabold text-gray-800 text-sm">{{ $selectedDistribusi->lapak->nama_lapak ?? '-' }}</span>
-                            </div>
-                            <div>
-                                <span class="text-gray-400 text-[10px] block print:text-gray-600">Status
-                                    Pengiriman</span>
-                                @if ($selectedDistribusi->status === 'diterima')
-                                    <span
-                                        class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded-full text-[10px] inline-block">Diterima
-                                        Sales</span>
-                                @elseif ($selectedDistribusi->status === 'ditolak')
-                                    <span
-                                        class="px-2 py-0.5 bg-rose-100 text-rose-800 font-bold rounded-full text-[10px] inline-block">Ditolak
-                                        Sales</span>
-                                @elseif ($selectedDistribusi->status === 'retur_selesai')
-                                    <span
-                                        class="px-2 py-0.5 bg-purple-100 text-purple-800 font-bold rounded-full text-[10px] inline-block">Retur
-                                        Restok Selesai</span>
-                                @else
-                                    <span
-                                        class="px-2 py-0.5 bg-amber-100 text-amber-800 font-bold rounded-full text-[10px] inline-block">Dalam
-                                        Transit</span>
-                                @endif
-                            </div>
-                            <div>
-                                <span class="text-gray-400 text-[10px] block print:text-gray-600">Pengirim
-                                    (Manajemen)</span>
-                                <span
-                                    class="font-bold text-gray-700">{{ $selectedDistribusi->pengirim->name ?? 'Manajer Bee Kopi' }}</span>
-                            </div>
-                            <div>
-                                <span class="text-gray-400 text-[10px] block print:text-gray-600">Penerima
-                                    (Sales)</span>
-                                <span
-                                    class="font-bold text-gray-700">{{ $selectedDistribusi->penerima->name ?? '-' }}</span>
-                            </div>
-                        </div>
-
-                        <!-- Rincian Produk Dikirim -->
-                        <div class="space-y-2">
-                            <span class="font-bold text-gray-800 block text-xs">Daftar Varian Menu Dikirim:</span>
-                            <div
-                                class="space-y-1.5 border border-gray-100 rounded-xl p-3 bg-white print:border-gray-300">
-                                @foreach ($selectedDistribusi->details as $det)
-                                    <div
-                                        class="flex justify-between items-center text-xs py-1 border-b border-gray-50 last:border-0 print:border-gray-200">
-                                        <span
-                                            class="font-semibold text-gray-700">{{ $det->produk->nama_produk ?? 'Produk' }}</span>
-                                        <span
-                                            class="font-extrabold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 print:bg-white print:border-0">
-                                            {{ $det->jumlah_cup }} cup
-                                        </span>
-                                    </div>
-                                @endforeach
-                                <div
-                                    class="flex justify-between items-center text-xs font-bold pt-2 text-gray-800 border-t border-gray-100 print:border-gray-400">
-                                    <span>Total Alokasi Kirim:</span>
-                                    <span
-                                        class="text-amber-700 font-black text-sm print:text-gray-900">{{ $selectedDistribusi->details->sum('jumlah_cup') }}
-                                        Cup</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Catatan Pengirim (Manajemen) -->
-                        @if ($selectedDistribusi->catatan)
-                            <div
-                                class="p-3 bg-amber-50/60 border border-amber-200/60 rounded-xl space-y-1 print:bg-white print:border-gray-300">
-                                <span class="font-bold text-amber-900 block text-[11px] print:text-gray-800">Catatan
-                                    Dari Pengirim:</span>
-                                <p class="text-amber-800 text-xs italic print:text-gray-700">
-                                    {{ $selectedDistribusi->catatan }}</p>
-                            </div>
-                        @endif
-
-                        <!-- Catatan / Respon Sales -->
-                        @if ($selectedDistribusi->status === 'diterima')
-                            <div
-                                class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1 print:bg-white print:border-gray-300">
-                                <span class="font-bold text-emerald-900 block text-[11px] print:text-gray-800">Catatan
-                                    Penerimaan Sales:</span>
-                                <p class="text-emerald-800 text-xs print:text-gray-700">
-                                    {{ $selectedDistribusi->catatan_penerimaan ?: 'Stok diterima lengkap tanpa catatan.' }}
-                                </p>
-                            </div>
-                        @elseif (in_array($selectedDistribusi->status, ['ditolak', 'retur_selesai']))
-                            <div
-                                class="p-3 bg-rose-50 border border-rose-200 rounded-xl space-y-1 print:bg-white print:border-gray-300">
-                                <span class="font-bold text-rose-900 block text-[11px] print:text-gray-800">Alasan
-                                    Penolakan dari Sales:</span>
-                                <p class="text-rose-800 text-xs font-semibold print:text-gray-700">
-                                    {{ $selectedDistribusi->catatan_penolakan ?: 'Tidak mencantumkan alasan penolakan.' }}
-                                </p>
-                            </div>
-                        @endif
-
-                        <!-- Kolom Tanda Tangan Cetak Fisik -->
-                        <div class="hidden print:grid grid-cols-2 gap-8 pt-8 text-center text-xs">
-                            <div class="space-y-12">
-                                <span>Petugas Gudang / Pengirim</span>
-                                <div class="border-b border-gray-400 w-3/4 mx-auto"></div>
-                                <span
-                                    class="font-bold">({{ $selectedDistribusi->pengirim->name ?? 'Management' }})</span>
-                            </div>
-                            <div class="space-y-12">
-                                <span>Driver / Sales Lapak</span>
-                                <div class="border-b border-gray-400 w-3/4 mx-auto"></div>
-                                <span
-                                    class="font-bold">({{ $selectedDistribusi->penerima->name ?? 'Sales Lapak' }})</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Modal Footer (Sembunyi Saat Cetak) -->
-                    <div
-                        class="p-4 bg-gray-50 border-t border-gray-100 flex justify-between items-center print:hidden">
-                        <button onclick="window.print()"
-                            class="px-3.5 py-2 bg-gray-700 hover:bg-gray-800 text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5 shadow-sm">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M17 17h2a2 2 0 002-2v-4a2 2 0 002-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z">
-                                </path>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-[#C8B9A6] mb-2">
+                            Cari Menu Kopi / Produk
+                        </label>
+                        <div class="relative">
+                            <input type="text"
+                                   wire:model.live.debounce.250ms="search_produk"
+                                   placeholder="Ketik nama menu..."
+                                   class="w-full rounded-xl bg-white dark:bg-[#1C1410]/90 border border-stone-300 dark:border-[#E5B567]/25 text-sm text-stone-900 dark:text-[#F8F4EE] placeholder-stone-400 dark:placeholder-[#C8B9A6]/50 pl-10 pr-10 py-3 focus:ring-2 focus:ring-red-600 dark:focus:ring-[#E5B567] focus:border-transparent transition">
+                            <svg class="w-4 h-4 text-stone-400 dark:text-[#C8B9A6] absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                             </svg>
-                            Cetak Surat Jalan
-                        </button>
-
-                        <div class="flex gap-2">
-                            @if ($selectedDistribusi->status === 'pending')
-                                <button wire:click="batalkanPengiriman({{ $selectedDistribusi->id }})"
-                                    wire:confirm="Yakin ingin membatalkan pengiriman stok ini?"
-                                    class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl border border-rose-200 transition">
-                                    Batal Kirim
-                                </button>
-                            @elseif ($selectedDistribusi->status === 'ditolak')
-                                <button wire:click="prosesReturStokDitolak({{ $selectedDistribusi->id }})"
-                                    wire:confirm="Kembalikan kuantitas stok yang ditolak Sales ini ke Gudang Pusat?"
-                                    class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl transition shadow-sm">
-                                    Restok Retur ke Gudang
+                            @if ($search_produk)
+                                <button type="button"
+                                        wire:click="$set('search_produk', '')"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:text-[#C8B9A6] dark:hover:text-[#F8F4EE] p-1">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                 </button>
                             @endif
-
-                            <button wire:click="tutupDetail"
-                                class="px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold text-xs rounded-xl transition">
-                                Tutup
-                            </button>
                         </div>
                     </div>
                 </div>
+
+                {{-- GRID PRODUK ALOKASI --}}
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-[#C8B9A6]">
+                            Daftar Menu &amp; Jumlah Kirim (Cup)
+                        </span>
+                        <span class="text-xs text-stone-500 dark:text-[#C8B9A6]">
+                            {{ count($produks) }} menu tersedia
+                        </span>
+                    </div>
+
+                    @if (count($produks) > 0)
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            @foreach ($produks as $p)
+                                @php
+                                    $sisaDiLapak = $stokLapakMap[$p->id] ?? null;
+                                    $isInputFilled = isset($jumlah_cup[$p->id]) && (int)$jumlah_cup[$p->id] > 0;
+                                @endphp
+                                <div class="espresso-subcard rounded-xl p-4 flex flex-col justify-between gap-3 transition {{ $isInputFilled ? 'ring-2 ring-red-600/60 dark:ring-[#E5B567]/60' : '' }}">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <h3 class="font-heading text-sm font-bold text-stone-900 dark:text-[#F8F4EE] truncate">
+                                                {{ $p->nama_produk }}
+                                            </h3>
+                                            <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold tabular-nums {{ $p->stok_pusat <= 10 ? 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' }}">
+                                                    Pusat: {{ number_format($p->stok_pusat) }} cup
+                                                </span>
+                                                @if (!is_null($sisaDiLapak))
+                                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold tabular-nums bg-amber-100 text-amber-800 dark:bg-[#E5B567]/15 dark:text-[#E5B567]">
+                                                        Di Lapak: {{ number_format($sisaDiLapak) }} cup
+                                                    </span>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-stone-500 dark:text-[#C8B9A6] mb-1">
+                                            Jumlah Kirim
+                                        </label>
+                                        <div class="relative">
+                                            <input type="number"
+                                                   min="0"
+                                                   max="{{ max(0, $p->stok_pusat) }}"
+                                                   wire:model.live.debounce.350ms="jumlah_cup.{{ $p->id }}"
+                                                   placeholder="0"
+                                                   class="w-full rounded-xl bg-white dark:bg-[#140E0B] border border-stone-300 dark:border-[#E5B567]/25 text-sm font-bold text-stone-900 dark:text-[#F8F4EE] tabular-nums px-3.5 py-2.5 pr-12 focus:ring-2 focus:ring-red-600 dark:focus:ring-[#E5B567] focus:border-transparent">
+                                            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-stone-400 dark:text-[#C8B9A6]">
+                                                cup
+                                            </span>
+                                        </div>
+                                        @error("jumlah_cup.{$p->id}")
+                                            <p class="mt-1 text-[11px] text-red-600 dark:text-red-400 font-medium">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="espresso-subcard rounded-xl p-8 text-center">
+                            <p class="text-sm font-medium text-stone-600 dark:text-[#C8B9A6]">
+                                Tidak ada produk yang cocok dengan pencarian "{{ $search_produk }}".
+                            </p>
+                        </div>
+                    @endif
+                </div>
+
+                {{-- CATATAN & SUBMIT --}}
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-end pt-2">
+                    <div class="lg:col-span-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-[#C8B9A6] mb-2">
+                            Catatan Pengiriman (Opsional)
+                        </label>
+                        <input type="text"
+                               wire:model="catatan"
+                               placeholder="Contoh: Kiriman shift pagi via kurir internal..."
+                               class="w-full rounded-xl bg-white dark:bg-[#1C1410]/90 border border-stone-300 dark:border-[#E5B567]/25 text-sm text-stone-900 dark:text-[#F8F4EE] placeholder-stone-400 dark:placeholder-[#C8B9A6]/50 px-4 py-3 focus:ring-2 focus:ring-red-600 dark:focus:ring-[#E5B567] focus:border-transparent transition">
+                    </div>
+
+                    <button type="submit"
+                            wire:loading.attr="disabled"
+                            class="espresso-btn-crimson w-full rounded-xl px-5 py-3.5 text-sm font-bold text-white flex items-center justify-center gap-2 disabled:opacity-60">
+                        <svg wire:loading.remove wire:target="kirimStok" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <svg wire:loading wire:target="kirimStok" class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                        </svg>
+                        <span>Kirim Stok ({{ number_format($this->totalCupDikirim) }} Cup)</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        {{-- SECTION 2: HISTORI PENGIRIMAN STOK PUSAT --}}
+        <div class="espresso-card rounded-2xl p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-heading text-lg font-bold text-stone-900 dark:text-[#F8F4EE]">
+                        Histori Pengiriman Stok Pusat
+                    </h2>
+                    <p class="text-xs text-stone-500 dark:text-[#C8B9A6] mt-0.5">
+                        Pantau pengiriman dalam transit, riwayat diterima lapak, dan retur stok ditolak.
+                    </p>
+                </div>
+
+                {{-- STATUS TABS --}}
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button"
+                            wire:click="filterStatusTab('pending')"
+                            class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 {{ ($statusTab ?? 'pending') === 'pending' ? 'bg-red-700 text-white shadow-sm dark:bg-gradient-to-r dark:from-[#B91C1C] dark:to-[#9E221B]' : 'bg-stone-100 text-stone-700 dark:bg-[#1C1410]/80 dark:text-[#C8B9A6] border border-stone-200 dark:border-[#E5B567]/20 hover:border-[#E5B567]/40' }}">
+                        <span>Dalam Transit</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-[10px] tabular-nums {{ ($statusTab ?? 'pending') === 'pending' ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800 dark:bg-[#E5B567]/20 dark:text-[#E5B567]' }}">
+                            {{ $countTransit ?? 0 }}
+                        </span>
+                    </button>
+
+                    <button type="button"
+                            wire:click="filterStatusTab('diterima')"
+                            class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 {{ ($statusTab ?? '') === 'diterima' ? 'bg-red-700 text-white shadow-sm dark:bg-gradient-to-r dark:from-[#B91C1C] dark:to-[#9E221B]' : 'bg-stone-100 text-stone-700 dark:bg-[#1C1410]/80 dark:text-[#C8B9A6] border border-stone-200 dark:border-[#E5B567]/20 hover:border-[#E5B567]/40' }}">
+                        <span>Diterima</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-[10px] tabular-nums {{ ($statusTab ?? '') === 'diterima' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300' }}">
+                            {{ $countDiterima ?? 0 }}
+                        </span>
+                    </button>
+
+                    <button type="button"
+                            wire:click="filterStatusTab('ditolak')"
+                            class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 {{ ($statusTab ?? '') === 'ditolak' ? 'bg-red-700 text-white shadow-sm dark:bg-gradient-to-r dark:from-[#B91C1C] dark:to-[#9E221B]' : 'bg-stone-100 text-stone-700 dark:bg-[#1C1410]/80 dark:text-[#C8B9A6] border border-stone-200 dark:border-[#E5B567]/20 hover:border-[#E5B567]/40' }}">
+                        <span>Ditolak</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-[10px] tabular-nums {{ ($statusTab ?? '') === 'ditolak' ? 'bg-white/20 text-white' : 'bg-red-100 text-red-800 dark:bg-red-950/70 dark:text-red-300' }}">
+                            {{ $countDitolak ?? 0 }}
+                        </span>
+                    </button>
+                </div>
             </div>
-        @endif
+
+            {{-- FILTER BAR --}}
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <select wire:model.live="filter_lapak"
+                            class="w-full rounded-xl bg-white dark:bg-[#1C1410]/90 border border-stone-300 dark:border-[#E5B567]/25 text-xs sm:text-sm text-stone-900 dark:text-[#F8F4EE] px-3.5 py-2.5 focus:ring-2 focus:ring-red-600 dark:focus:ring-[#E5B567] focus:border-transparent">
+                        <option value="">Semua Lapak</option>
+                        @foreach ($lapaks as $lapak)
+                            <option value="{{ $lapak->id }}">{{ $lapak->nama_lapak }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <input type="text"
+                           wire:model.live.debounce.300ms="search_distribusi"
+                           placeholder="Cari kode distribusi / catatan..."
+                           class="w-full rounded-xl bg-white dark:bg-[#1C1410]/90 border border-stone-300 dark:border-[#E5B567]/25 text-xs sm:text-sm text-stone-900 dark:text-[#F8F4EE] placeholder-stone-400 dark:placeholder-[#C8B9A6]/50 px-3.5 py-2.5 focus:ring-2 focus:ring-red-600 dark:focus:ring-[#E5B567] focus:border-transparent">
+                </div>
+
+                <div class="flex items-center">
+                    <button type="button"
+                            wire:click="resetFilterTable"
+                            class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 dark:bg-[#1C1410]/90 dark:hover:bg-[#2D2019] text-stone-700 dark:text-[#C8B9A6] border border-stone-200 dark:border-[#E5B567]/20 transition">
+                        Reset Filter
+                    </button>
+                </div>
+            </div>
+
+            {{-- MOBILE CARD LIST (EXPAND DETAIL + THUMB-FRIENDLY) --}}
+            <div class="md:hidden space-y-3">
+                @forelse ($distribusis as $dst)
+                    <div x-data="{ open: false }" class="espresso-subcard rounded-xl p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-heading text-sm font-bold text-stone-900 dark:text-[#F8F4EE] tabular-nums">
+                                        {{ $dst->kode_distribusi }}
+                                    </span>
+                                    @if ($dst->status === 'dalam_transit')
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-800 dark:bg-[#E5B567]/15 dark:text-[#E5B567] border border-amber-200 dark:border-[#E5B567]/30">
+                                            Dalam Transit
+                                        </span>
+                                    @elseif ($dst->status === 'diterima')
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+                                            Diterima
+                                        </span>
+                                    @else
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-red-100 text-red-800 dark:bg-red-950/70 dark:text-red-300 border border-red-200 dark:border-red-500/30">
+                                            Ditolak
+                                        </span>
+                                    @endif
+                                </div>
+                                <p class="text-xs font-semibold text-stone-700 dark:text-[#E5B567] mt-1">
+                                    {{ $dst->lapak->nama_lapak ?? '-' }}
+                                </p>
+                                <p class="text-[11px] text-stone-500 dark:text-[#C8B9A6] tabular-nums">
+                                    {{ $dst->created_at?->format('d M Y, H:i') }}
+                                </p>
+                            </div>
+
+                            <div class="text-right shrink-0">
+                                <span class="font-heading text-base font-bold text-stone-900 dark:text-[#F8F4EE] tabular-nums">
+                                    {{ number_format($dst->total_cup) }}
+                                </span>
+                                <span class="block text-[10px] text-stone-500 dark:text-[#C8B9A6]">Cup</span>
+                            </div>
+                        </div>
+
+                        <button type="button"
+                                @click="open = !open"
+                                class="w-full py-2 px-3 rounded-lg bg-stone-100 dark:bg-[#140E0B]/70 border border-stone-200 dark:border-[#E5B567]/15 text-xs font-semibold text-stone-700 dark:text-[#C8B9A6] flex items-center justify-between">
+                            <span x-text="open ? 'Sembunyikan Rincian' : 'Lihat Rincian ({{ $dst->details->count() }} Item)'"></span>
+                            <svg class="w-4 h-4 transition-transform" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+
+                        <div x-show="open" x-collapse class="space-y-2.5 pt-1 border-t border-stone-200 dark:border-[#E5B567]/15">
+                            <div class="space-y-1.5">
+                                @foreach ($dst->details as $det)
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="text-stone-700 dark:text-[#F8F4EE]">{{ $det->produk->nama_produk ?? '-' }}</span>
+                                        <span class="font-bold text-stone-900 dark:text-[#E5B567] tabular-nums">{{ number_format($det->jumlah_cup) }} cup</span>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            @if (!empty($dst->catatan))
+                                <div class="text-xs text-stone-600 dark:text-[#C8B9A6] bg-stone-50 dark:bg-[#140E0B]/50 rounded-lg p-2.5">
+                                    <span class="font-semibold">Catatan:</span> {{ $dst->catatan }}
+                                </div>
+                            @endif
+
+                            @if (!empty($dst->catatan_penolakan))
+                                <div class="text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 rounded-lg p-2.5">
+                                    <span class="font-semibold">Alasan Ditolak:</span> {{ $dst->catatan_penolakan }}
+                                </div>
+                            @endif
+                        </div>
+
+                        {{-- THUMB-FRIENDLY ACTIONS --}}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                            <button type="button"
+                                    wire:click="bukaDetail({{ $dst->id }})"
+                                    class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-stone-800 hover:bg-stone-900 dark:bg-[#1C1410] dark:hover:bg-[#2D2019] text-white dark:text-[#E5B567] border border-transparent dark:border-[#E5B567]/30 transition">
+                                Detail &amp; Surat Jalan
+                            </button>
+
+                            @if ($dst->status === 'dalam_transit')
+                                <button type="button"
+                                        wire:click="batalkanPengiriman({{ $dst->id }})"
+                                        wire:confirm="Batalkan pengiriman {{ $dst->kode_distribusi }} dan kembalikan stok ke Gudang Pusat?"
+                                        class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition">
+                                    Batal Kirim
+                                </button>
+                            @elseif ($dst->status === 'ditolak' && empty($dst->status_retur))
+                                <button type="button"
+                                        wire:click="prosesReturStokDitolak({{ $dst->id }})"
+                                        wire:confirm="Kembalikan stok dari pengiriman ditolak {{ $dst->kode_distribusi }} ke stok Gudang Pusat?"
+                                        class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition">
+                                    Restok Retur
+                                </button>
+                            @endif
+                        </div>
+                    </div>
+                @empty
+                    <div class="espresso-subcard rounded-xl p-8 text-center">
+                        <p class="text-sm text-stone-500 dark:text-[#C8B9A6]">
+                            Belum ada data pengiriman pada tab ini.
+                        </p>
+                    </div>
+                @endforelse
+            </div>
+
+            {{-- DESKTOP TABLE --}}
+            <div class="hidden md:block overflow-x-auto rounded-xl border border-stone-200 dark:border-[#E5B567]/15">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-stone-100/90 dark:bg-[#1C1410]/90 border-b border-stone-200 dark:border-[#E5B567]/20 text-[11px] font-bold uppercase tracking-wider text-stone-600 dark:text-[#E5B567]">
+                            <th class="py-3.5 px-4">Kode &amp; Tanggal</th>
+                            <th class="py-3.5 px-4">Lapak Tujuan</th>
+                            <th class="py-3.5 px-4">Rincian Item</th>
+                            <th class="py-3.5 px-4 text-right">Total Cup</th>
+                            <th class="py-3.5 px-4 text-center">Status</th>
+                            <th class="py-3.5 px-4 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-200 dark:divide-[#E5B567]/10 text-sm">
+                        @forelse ($distribusis as $dst)
+                            <tr class="hover:bg-stone-50/80 dark:hover:bg-[#2D2019]/40 transition">
+                                <td class="py-3.5 px-4 align-top">
+                                    <div class="font-heading font-bold text-stone-900 dark:text-[#F8F4EE] tabular-nums">
+                                        {{ $dst->kode_distribusi }}
+                                    </div>
+                                    <div class="text-xs text-stone-500 dark:text-[#C8B9A6] tabular-nums mt-0.5">
+                                        {{ $dst->created_at?->format('d M Y, H:i') }}
+                                    </div>
+                                </td>
+
+                                <td class="py-3.5 px-4 align-top">
+                                    <div class="font-semibold text-stone-800 dark:text-[#F8F4EE]">
+                                        {{ $dst->lapak->nama_lapak ?? '-' }}
+                                    </div>
+                                    @if (!empty($dst->catatan))
+                                        <div class="text-xs text-stone-500 dark:text-[#C8B9A6] mt-0.5 max-w-xs truncate" title="{{ $dst->catatan }}">
+                                            {{ $dst->catatan }}
+                                        </div>
+                                    @endif
+                                </td>
+
+                                <td class="py-3.5 px-4 align-top">
+                                    <div class="flex flex-wrap gap-1.5">
+                                        @foreach ($dst->details as $det)
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs bg-stone-100 dark:bg-[#1C1410] text-stone-700 dark:text-[#F8F4EE] border border-stone-200 dark:border-[#E5B567]/15 tabular-nums">
+                                                {{ $det->produk->nama_produk ?? '-' }}: <strong class="ml-1 dark:text-[#E5B567]">{{ $det->jumlah_cup }}</strong>
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                    @if (!empty($dst->catatan_penolakan))
+                                        <div class="text-xs text-red-600 dark:text-red-400 mt-1">
+                                            Alasan ditolak: {{ $dst->catatan_penolakan }}
+                                        </div>
+                                    @endif
+                                </td>
+
+                                <td class="py-3.5 px-4 align-top text-right font-heading font-bold text-stone-900 dark:text-[#F8F4EE] tabular-nums">
+                                    {{ number_format($dst->total_cup) }} Cup
+                                </td>
+
+                                <td class="py-3.5 px-4 align-top text-center">
+                                    @if ($dst->status === 'dalam_transit')
+                                        <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold uppercase bg-amber-100 text-amber-800 dark:bg-[#E5B567]/15 dark:text-[#E5B567] border border-amber-200 dark:border-[#E5B567]/30">
+                                            Dalam Transit
+                                        </span>
+                                    @elseif ($dst->status === 'diterima')
+                                        <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+                                            Diterima
+                                        </span>
+                                    @else
+                                        <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold uppercase bg-red-100 text-red-800 dark:bg-red-950/70 dark:text-red-300 border border-red-200 dark:border-red-500/30">
+                                            Ditolak
+                                        </span>
+                                    @endif
+                                </td>
+
+                                <td class="py-3.5 px-4 align-top text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <button type="button"
+                                                wire:click="bukaDetail({{ $dst->id }})"
+                                                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-800 hover:bg-stone-900 dark:bg-[#1C1410] dark:hover:bg-[#2D2019] text-white dark:text-[#E5B567] border border-transparent dark:border-[#E5B567]/30 transition">
+                                            Detail
+                                        </button>
+
+                                        @if ($dst->status === 'dalam_transit')
+                                            <button type="button"
+                                                    wire:click="batalkanPengiriman({{ $dst->id }})"
+                                                    wire:confirm="Batalkan pengiriman {{ $dst->kode_distribusi }} dan kembalikan stok ke Gudang Pusat?"
+                                                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-700 text-white transition">
+                                                Batal Kirim
+                                            </button>
+                                        @elseif ($dst->status === 'ditolak' && empty($dst->status_retur))
+                                            <button type="button"
+                                                    wire:click="prosesReturStokDitolak({{ $dst->id }})"
+                                                    wire:confirm="Kembalikan stok dari pengiriman ditolak {{ $dst->kode_distribusi }} ke stok Gudang Pusat?"
+                                                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white transition">
+                                                Restok Retur
+                                            </button>
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="py-10 text-center text-sm text-stone-500 dark:text-[#C8B9A6]">
+                                    Belum ada data pengiriman pada tab ini.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            {{-- PAGINATION --}}
+            @if ($distribusis->hasPages())
+                <div class="pt-2">
+                    {{ $distribusis->links() }}
+                </div>
+            @endif
+        </div>
     </div>
+
+    {{-- MODAL DETAIL & SURAT JALAN (PRINT READY) --}}
+    @if ($selectedDistribusi)
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto print:p-0 print:bg-white print:fixed print:inset-0">
+            <div class="espresso-card w-full max-w-2xl rounded-2xl overflow-hidden shadow-2xl print:shadow-none print:w-full print:max-w-none print:bg-white print:text-black print:border-0">
+                {{-- HEADER MODAL --}}
+                <div class="px-6 py-4 bg-stone-100 dark:bg-[#1C1410] border-b border-stone-200 dark:border-[#E5B567]/20 flex items-center justify-between print:bg-white print:border-b-2 print:border-black">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-[#E5B567] print:text-black">
+                            SURAT JALAN DISTRIBUSI STOK
+                        </p>
+                        <h3 class="font-heading text-lg font-bold text-stone-900 dark:text-[#F8F4EE] tabular-nums print:text-black">
+                            {{ $selectedDistribusi->kode_distribusi }}
+                        </h3>
+                    </div>
+
+                    <button type="button"
+                            wire:click="tutupDetail"
+                            class="p-2 rounded-lg text-stone-500 hover:text-stone-800 dark:text-[#C8B9A6] dark:hover:text-[#F8F4EE] print:hidden">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                {{-- BODY MODAL --}}
+                <div class="p-6 space-y-5 print:text-black">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm print:grid print:grid-cols-2">
+                        <div class="espresso-subcard rounded-xl p-3.5 print:bg-white print:border print:border-gray-300">
+                            <p class="text-[11px] font-bold uppercase text-stone-500 dark:text-[#C8B9A6] print:text-gray-600">Lapak Tujuan</p>
+                            <p class="font-heading font-bold text-stone-900 dark:text-[#F8F4EE] mt-0.5 print:text-black">
+                                {{ $selectedDistribusi->lapak->nama_lapak ?? '-' }}
+                            </p>
+                        </div>
+
+                        <div class="espresso-subcard rounded-xl p-3.5 print:bg-white print:border print:border-gray-300">
+                            <p class="text-[11px] font-bold uppercase text-stone-500 dark:text-[#C8B9A6] print:text-gray-600">Tanggal &amp; Status</p>
+                            <p class="font-semibold text-stone-900 dark:text-[#F8F4EE] mt-0.5 tabular-nums print:text-black">
+                                {{ $selectedDistribusi->created_at?->format('d M Y, H:i') }} •
+                                <span class="uppercase">{{ str_replace('_', ' ', $selectedDistribusi->status) }}</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    {{-- TABEL ITEM --}}
+                    <div class="overflow-x-auto rounded-xl border border-stone-200 dark:border-[#E5B567]/20 print:border-gray-300">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-stone-100 dark:bg-[#1C1410] border-b border-stone-200 dark:border-[#E5B567]/20 text-xs font-bold uppercase text-stone-600 dark:text-[#E5B567] print:bg-gray-100 print:text-black print:border-gray-300">
+                                    <th class="py-3 px-4">Produk / Menu</th>
+                                    <th class="py-3 px-4 text-right">Jumlah Kirim</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-stone-200 dark:divide-[#E5B567]/10 print:divide-gray-300">
+                                @foreach ($selectedDistribusi->details as $item)
+                                    <tr>
+                                        <td class="py-3 px-4 text-stone-800 dark:text-[#F8F4EE] print:text-black">
+                                            {{ $item->produk->nama_produk ?? '-' }}
+                                        </td>
+                                        <td class="py-3 px-4 text-right font-bold text-stone-900 dark:text-[#E5B567] tabular-nums print:text-black">
+                                            {{ number_format($item->jumlah_cup) }} Cup
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                            <tfoot>
+                                <tr class="bg-stone-50 dark:bg-[#1C1410]/70 border-t border-stone-200 dark:border-[#E5B567]/20 font-heading font-bold print:bg-gray-50 print:border-gray-300">
+                                    <td class="py-3 px-4 text-stone-900 dark:text-[#F8F4EE] print:text-black">Total Keseluruhan</td>
+                                    <td class="py-3 px-4 text-right text-red-700 dark:text-[#E5B567] tabular-nums print:text-black">
+                                        {{ number_format($selectedDistribusi->total_cup) }} Cup
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    @if (!empty($selectedDistribusi->catatan))
+                        <div class="text-xs text-stone-600 dark:text-[#C8B9A6] bg-stone-50 dark:bg-[#1C1410]/70 rounded-xl p-3.5 border border-stone-200 dark:border-[#E5B567]/15 print:bg-white print:text-black print:border-gray-300">
+                            <span class="font-bold">Catatan:</span> {{ $selectedDistribusi->catatan }}
+                        </div>
+                    @endif
+
+                    @if (!empty($selectedDistribusi->catatan_penolakan))
+                        <div class="text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 rounded-xl p-3.5 border border-red-200 dark:border-red-500/30 print:bg-white print:text-black print:border-gray-300">
+                            <span class="font-bold">Alasan Penolakan:</span> {{ $selectedDistribusi->catatan_penolakan }}
+                        </div>
+                    @endif
+                </div>
+
+                {{-- FOOTER MODAL --}}
+                <div class="px-6 py-4 bg-stone-50 dark:bg-[#1C1410]/80 border-t border-stone-200 dark:border-[#E5B567]/15 flex items-center justify-end gap-3 print:hidden">
+                    <button type="button"
+                            onclick="window.print()"
+                            class="espresso-btn-crimson px-4 py-2.5 rounded-xl text-xs font-bold text-white flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                        </svg>
+                        Cetak Surat Jalan
+                    </button>
+
+                    <button type="button"
+                            wire:click="tutupDetail"
+                            class="px-4 py-2.5 rounded-xl text-xs font-bold bg-stone-200 hover:bg-stone-300 dark:bg-[#2D2019] dark:hover:bg-[#3A2920] text-stone-800 dark:text-[#F8F4EE] transition">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>

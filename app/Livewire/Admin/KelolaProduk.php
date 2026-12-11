@@ -12,10 +12,14 @@ use App\Models\TransaksiDetail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class KelolaProduk extends Component
 {
+    use WithFileUploads;
     // Filter & Search State
     public $search = '';
     public $filterKategori = '';
@@ -32,6 +36,9 @@ class KelolaProduk extends Component
     public $harga = 0;
     public $stok_pusat = 0;
     public $status = 'aktif';
+    public $gambar_upload = null;
+    public $gambar_lama = null;
+    public $hapus_background = true;
 
     // Form Resep State
     public $selectedProduk = null;
@@ -100,17 +107,160 @@ class KelolaProduk extends Component
         $this->harga       = $this->getHargaProduk($produk);
         $this->stok_pusat  = $produk->stok_pusat ?? 0;
         $this->status      = $produk->status ?? 'aktif';
+        $this->gambar_lama = $produk->gambar ?? null;
+        $this->gambar_upload = null;
+        $this->hapus_background = true;
 
         $this->showModalProduk = true;
+    }
+
+    public function hapusGambarSaatIni()
+    {
+        if ($this->produk_id && $this->gambar_lama) {
+            Storage::disk('public')->delete($this->gambar_lama);
+            Produk::where('id', $this->produk_id)->update(['gambar' => null]);
+            $this->gambar_lama = null;
+            session()->flash('message', 'Gambar produk berhasil dihapus.');
+        }
+        $this->gambar_upload = null;
+    }
+
+    /**
+     * Proses upload gambar produk (resize + opsional hapus background polos otomatis + simpan WebP)
+     */
+    private function prosesDanSimpanGambar($file, string $namaProduk, bool $hapusBackground): string
+    {
+        $raw = file_get_contents($file->getRealPath());
+        $src = @imagecreatefromstring($raw);
+        if (!$src) {
+            return $file->store('produk', 'public');
+        }
+
+        $origW = imagesx($src);
+        $origH = imagesy($src);
+        $maxDim = 360;
+        $scale = min($maxDim / max(1, $origW), $maxDim / max(1, $origH), 1);
+        $w = max(1, (int) round($origW * $scale));
+        $h = max(1, (int) round($origH * $scale));
+
+        $img = imagecreatetruecolor($w, $h);
+        imagealphablending($img, false);
+        imagesavealpha($img, true);
+        $transparent = imagecolorallocatealpha($img, 0, 0, 0, 127);
+        imagefilledrectangle($img, 0, 0, $w, $h, $transparent);
+        imagecopyresampled($img, $src, 0, 0, 0, 0, $w, $h, $origW, $origH);
+        imagedestroy($src);
+
+        if ($hapusBackground && $w > 4 && $h > 4) {
+            // Ambil sampel warna background dari 4 sudut luar
+            $corners = [
+                imagecolorat($img, 0, 0),
+                imagecolorat($img, $w - 1, 0),
+                imagecolorat($img, 0, $h - 1),
+                imagecolorat($img, $w - 1, $h - 1),
+            ];
+            $bgR = $bgG = $bgB = 0;
+            foreach ($corners as $c) {
+                $bgR += ($c >> 16) & 0xFF;
+                $bgG += ($c >> 8) & 0xFF;
+                $bgB += $c & 0xFF;
+            }
+            $bgR = (int) round($bgR / 4);
+            $bgG = (int) round($bgG / 4);
+            $bgB = (int) round($bgB / 4);
+
+            $visited = array_fill(0, $w * $h, false);
+            $queue = new \SplQueue();
+            for ($x = 0; $x < $w; $x++) {
+                $queue->enqueue([$x, 0]);
+                $queue->enqueue([$x, $h - 1]);
+            }
+            for ($y = 1; $y < $h - 1; $y++) {
+                $queue->enqueue([0, $y]);
+                $queue->enqueue([$w - 1, $y]);
+            }
+
+            $minX = $w; $minY = $h; $maxX = 0; $maxY = 0;
+            $tolerance = 68;
+
+            while (!$queue->isEmpty()) {
+                [$cx, $cy] = $queue->dequeue();
+                $idx = $cy * $w + $cx;
+                if ($visited[$idx]) {
+                    continue;
+                }
+                $visited[$idx] = true;
+
+                $rgba = imagecolorat($img, $cx, $cy);
+                $alpha = ($rgba >> 24) & 0x7F;
+                if ($alpha >= 120) {
+                    continue;
+                }
+                $r = ($rgba >> 16) & 0xFF;
+                $g = ($rgba >> 8) & 0xFF;
+                $b = $rgba & 0xFF;
+
+                $diff = abs($r - $bgR) + abs($g - $bgG) + abs($b - $bgB);
+                if ($diff <= $tolerance) {
+                    imagesetpixel($img, $cx, $cy, $transparent);
+                    if ($cx > 0) $queue->enqueue([$cx - 1, $cy]);
+                    if ($cx + 1 < $w) $queue->enqueue([$cx + 1, $cy]);
+                    if ($cy > 0) $queue->enqueue([$cx, $cy - 1]);
+                    if ($cy + 1 < $h) $queue->enqueue([$cx, $cy + 1]);
+                }
+            }
+
+            // Crop ke bounding box objek non-transparan
+            for ($y = 0; $y < $h; $y++) {
+                for ($x = 0; $x < $w; $x++) {
+                    $alpha = (imagecolorat($img, $x, $y) >> 24) & 0x7F;
+                    if ($alpha < 120) {
+                        if ($x < $minX) $minX = $x;
+                        if ($y < $minY) $minY = $y;
+                        if ($x > $maxX) $maxX = $x;
+                        if ($y > $maxY) $maxY = $y;
+                    }
+                }
+            }
+
+            if ($maxX > $minX && $maxY > $minY) {
+                $cw = $maxX - $minX + 1;
+                $ch = $maxY - $minY + 1;
+                $cropped = imagecreatetruecolor($cw, $ch);
+                imagealphablending($cropped, false);
+                imagesavealpha($cropped, true);
+                $t2 = imagecolorallocatealpha($cropped, 0, 0, 0, 127);
+                imagefilledrectangle($cropped, 0, 0, $cw, $ch, $t2);
+                imagecopy($cropped, $img, 0, 0, $minX, $minY, $cw, $ch);
+                imagedestroy($img);
+                $img = $cropped;
+            }
+        }
+
+        Storage::disk('public')->makeDirectory('produk');
+        $slug = Str::slug($namaProduk) ?: 'produk';
+        $ext = function_exists('imagewebp') ? 'webp' : 'png';
+        $relPath = 'produk/' . $slug . '-' . uniqid() . '.' . $ext;
+        $absPath = Storage::disk('public')->path($relPath);
+
+        if ($ext === 'webp') {
+            imagewebp($img, $absPath, 88);
+        } else {
+            imagepng($img, $absPath, 6);
+        }
+        imagedestroy($img);
+
+        return $relPath;
     }
 
     public function simpanProduk()
     {
         $this->validate([
-            'nama_produk' => 'required|string|max:255|unique:produks,nama_produk,' . $this->produk_id,
-            'kategori'    => 'required|string',
-            'harga'       => 'required|numeric|min:0',
-            'stok_pusat'  => 'required|integer|min:0',
+            'nama_produk'   => 'required|string|max:255|unique:produks,nama_produk,' . $this->produk_id,
+            'kategori'      => 'required|string',
+            'harga'         => 'required|numeric|min:0',
+            'stok_pusat'    => 'required|integer|min:0',
+            'gambar_upload' => 'nullable|image|max:4096',
         ]);
 
         $isEdit = (bool) $this->produk_id;
@@ -136,6 +286,16 @@ class KelolaProduk extends Component
         }
         if (Schema::hasColumn('produks', 'status')) {
             $data['status'] = $this->status;
+        }
+        if ($this->gambar_upload && Schema::hasColumn('produks', 'gambar')) {
+            if ($isEdit && !empty($produkLama?->gambar)) {
+                Storage::disk('public')->delete($produkLama->gambar);
+            }
+            $data['gambar'] = $this->prosesDanSimpanGambar(
+                $this->gambar_upload,
+                $this->nama_produk,
+                (bool) $this->hapus_background
+            );
         }
 
         $produk = Produk::updateOrCreate(['id' => $this->produk_id], $data);
@@ -347,9 +507,10 @@ class KelolaProduk extends Component
 
     private function resetInputProduk()
     {
-        $this->reset(['produk_id', 'nama_produk', 'harga', 'stok_pusat']);
+        $this->reset(['produk_id', 'nama_produk', 'harga', 'stok_pusat', 'gambar_upload', 'gambar_lama']);
         $this->kategori = 'Kopi';
         $this->status = 'aktif';
+        $this->hapus_background = true;
     }
 
     public function render()

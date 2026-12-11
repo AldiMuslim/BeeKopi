@@ -292,6 +292,7 @@ class KasirLapak extends Component
                 'produk_id'    => (int) $stok->produk_id,
                 'nama_produk'  => $stok->produk->nama_produk ?? 'Produk',
                 'kategori'     => $stok->produk->kategori ?? '',
+                'gambar'       => !empty($stok->produk?->gambar) ? asset('storage/' . $stok->produk->gambar) : null,
                 'harga_jual'   => (int) ($stok->produk->harga_jual ?? 0),
                 'jumlah_stok'  => (int) $stok->jumlah_stok,
                 'stok_minimum' => (int) $stok->stok_minimum,

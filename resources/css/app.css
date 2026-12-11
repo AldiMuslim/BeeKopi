@@ -20,6 +20,11 @@
         position: relative;
         z-index: 0;
         overflow-x: hidden;
+        font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    }
+
+    h1, h2, h3, .font-heading {
+        font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
     }
 
     body::before {
@@ -38,19 +43,17 @@
         contain: strict;
     }
 
-    /* Nuansa Warm Espresso, Songket Emas & Crimson Red Bee Kopi (Mode Terang) */
+    /* Espresso Crimson & Honey Gold (Mode Terang tetap hangat & bersih) */
     html:not(.dark) body {
-        background-color: #f3ebe1 !important;
+        background-color: #f7f3ec !important;
     }
 
     html:not(.dark) body::before {
-        background-color: #f3ebe1;
-        background-image:
-            radial-gradient(ellipse 65% 55% at 6% 0%, rgba(190, 24, 24, 0.15) 0%, transparent 68%),
-            radial-gradient(ellipse 60% 55% at 94% 10%, rgba(217, 119, 6, 0.17) 0%, transparent 66%),
-            radial-gradient(ellipse 70% 50% at 70% 96%, rgba(146, 64, 14, 0.13) 0%, transparent 68%),
-            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpolygon points='48,8 88,48 48,88 8,48' fill='%23d97706' fill-opacity='0.065' stroke='%23b45309' stroke-opacity='0.22' stroke-width='0.85'/%3E%3Cpath d='M48 0L96 48L48 96L0 48Z M0 22Q14 14 22 0 M74 0Q82 14 96 22 M96 74Q82 82 74 96 M22 96Q14 82 0 74' fill='none' stroke='%235c2d16' stroke-opacity='0.18' stroke-width='0.95'/%3E%3Cpath d='M0 12Q8 8 12 0 M84 0Q88 8 96 12 M96 84Q88 88 84 96 M12 96Q8 88 0 84' fill='none' stroke='%23b91c1c' stroke-opacity='0.20' stroke-width='0.9'/%3E%3Cpath d='M48 15Q54 22 48 28Q42 22 48 15 M81 48Q74 54 68 48Q74 42 81 48 M48 81Q42 74 48 68Q54 74 48 81 M15 48Q22 42 28 48Q22 54 15 48' fill='%23b91c1c' fill-opacity='0.08' stroke='%23b91c1c' stroke-opacity='0.22' stroke-width='0.8'/%3E%3Ccircle cx='48' cy='48' r='15.5' fill='none' stroke='%23b45309' stroke-opacity='0.18' stroke-width='0.65'/%3E%3Cg transform='translate(48 48) rotate(-25)' fill='%2378350f' fill-opacity='0.09' stroke='%235c2d16' stroke-opacity='0.30' stroke-width='1'%3E%3Cellipse cx='0' cy='0' rx='6.8' ry='10'/%3E%3Cpath d='M0 -8.8Q2.8 -3 0 0T0 8.8' fill='none'/%3E%3C/g%3E%3Cg fill='%23b45309' fill-opacity='0.30'%3E%3Ccircle cx='48' cy='0' r='1.7'/%3E%3Ccircle cx='96' cy='48' r='1.7'/%3E%3Ccircle cx='48' cy='96' r='1.7'/%3E%3Ccircle cx='0' cy='48' r='1.7'/%3E%3Ccircle cx='0' cy='0' r='2.2'/%3E%3Ccircle cx='96' cy='0' r='2.2'/%3E%3Ccircle cx='0' cy='96' r='2.2'/%3E%3Ccircle cx='96' cy='96' r='2.2'/%3E%3C/g%3E%3C/svg%3E");
-        background-size: 100% 100%, 100% 100%, 100% 100%, 96px 96px;
+        background-color: #f7f3ec;
+        background-image: url('/images/beekopi-bg-light.webp');
+        background-size: cover;
+        background-position: center center;
+        background-repeat: no-repeat;
     }
 
     html:not(.dark) .bg-gray-50.min-h-screen,
@@ -60,16 +63,8 @@
     }
 
     html:not(.dark) .bg-gray-50:not(.min-h-screen) {
-        background-color: #f8f5f2 !important;
+        background-color: #fafafa !important;
         background-image: none !important;
-    }
-
-    html:not(.dark) .bg-gray-100 {
-        background-color: #e3d4c8 !important;
-    }
-
-    html:not(.dark) .border-gray-100 {
-        border-color: #dfd0c4 !important;
     }
 
     /* Selaraskan Aksen Brand Utama di Seluruh Modul dengan Merah Bee Kopi (#c81010) */
@@ -108,20 +103,74 @@
         font-variant-numeric: tabular-nums;
     }
 
-    /* Override otomatis latar belakang utama & kartu pada Mode Gelap (Songket Hitam-Emas) */
+    /* Espresso Crimson & Honey Gold pada Mode Gelap (#140E0B) */
     html.dark body {
-        background-color: #090b10 !important;
-        color: #f8fafc;
+        background-color: #140e0b !important;
+        color: #f8f4ee;
     }
 
     html.dark body::before {
-        background-color: #090b10;
+        background-color: #140e0b;
         background-image:
-            radial-gradient(ellipse 65% 50% at 8% 0%, rgba(220, 38, 38, 0.22) 0%, transparent 65%),
-            radial-gradient(ellipse 60% 50% at 92% 95%, rgba(234, 179, 8, 0.14) 0%, transparent 60%),
-            radial-gradient(ellipse 50% 40% at 50% 45%, rgba(30, 41, 59, 0.35) 0%, transparent 70%),
-            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpolygon points='48,8 88,48 48,88 8,48' fill='%23eab308' fill-opacity='0.045' stroke='%23f59e0b' stroke-opacity='0.20' stroke-width='0.85'/%3E%3Cpath d='M48 0L96 48L48 96L0 48Z M0 22Q14 14 22 0 M74 0Q82 14 96 22 M96 74Q82 82 74 96 M22 96Q14 82 0 74' fill='none' stroke='%23d97706' stroke-opacity='0.18' stroke-width='0.95'/%3E%3Cpath d='M0 12Q8 8 12 0 M84 0Q88 8 96 12 M96 84Q88 88 84 96 M12 96Q8 88 0 84' fill='none' stroke='%23ef4444' stroke-opacity='0.20' stroke-width='0.9'/%3E%3Cpath d='M48 15Q54 22 48 28Q42 22 48 15 M81 48Q74 54 68 48Q74 42 81 48 M48 81Q42 74 48 68Q54 74 48 81 M15 48Q22 42 28 48Q22 54 15 48' fill='%23ef4444' fill-opacity='0.08' stroke='%23ef4444' stroke-opacity='0.20' stroke-width='0.8'/%3E%3Ccircle cx='48' cy='48' r='15.5' fill='none' stroke='%23fbbf24' stroke-opacity='0.18' stroke-width='0.65'/%3E%3Cg transform='translate(48 48) rotate(-25)' fill='%23f59e0b' fill-opacity='0.08' stroke='%23fbbf24' stroke-opacity='0.28' stroke-width='1'%3E%3Cellipse cx='0' cy='0' rx='6.8' ry='10'/%3E%3Cpath d='M0 -8.8Q2.8 -3 0 0T0 8.8' fill='none'/%3E%3C/g%3E%3Cg fill='%23fbbf24' fill-opacity='0.30'%3E%3Ccircle cx='48' cy='0' r='1.7'/%3E%3Ccircle cx='96' cy='48' r='1.7'/%3E%3Ccircle cx='48' cy='96' r='1.7'/%3E%3Ccircle cx='0' cy='48' r='1.7'/%3E%3Ccircle cx='0' cy='0' r='2.2'/%3E%3Ccircle cx='96' cy='0' r='2.2'/%3E%3Ccircle cx='0' cy='96' r='2.2'/%3E%3Ccircle cx='96' cy='96' r='2.2'/%3E%3C/g%3E%3C/svg%3E");
-        background-size: 100% 100%, 100% 100%, 100% 100%, 96px 96px;
+            linear-gradient(180deg, rgba(127, 29, 29, 0.24) 0px, rgba(20, 14, 11, 0) 160px),
+            url('/images/beekopi-bg-dark.webp');
+        background-size: 100% 100%, cover;
+        background-position: center center;
+        background-repeat: no-repeat;
+    }
+
+    /* Espresso Glassmorphic Card Surface */
+    .espresso-card {
+        background: rgba(255, 253, 248, 0.78) !important;
+        backdrop-filter: blur(12px) saturate(120%);
+        -webkit-backdrop-filter: blur(12px) saturate(120%);
+        border: 1px solid rgba(180, 145, 95, 0.30) !important;
+        box-shadow: 0 4px 18px rgba(28, 20, 16, 0.05);
+    }
+
+    html.dark .espresso-card {
+        background: rgba(45, 32, 25, 0.36) !important;
+        backdrop-filter: blur(14px) saturate(135%);
+        -webkit-backdrop-filter: blur(14px) saturate(135%);
+        border: 1px solid rgba(229, 181, 103, 0.26) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 244, 224, 0.08), 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .espresso-subcard {
+        background: rgba(249, 245, 239, 0.78) !important;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(180, 145, 95, 0.24) !important;
+    }
+
+    html.dark .espresso-subcard {
+        background: rgba(28, 20, 16, 0.42) !important;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(229, 181, 103, 0.18) !important;
+    }
+
+    .espresso-hero {
+        background: linear-gradient(135deg, #7f1d1d 0%, #3d1410 48%, #1c1410 100%) !important;
+    }
+
+    .espresso-btn-crimson {
+        background: linear-gradient(135deg, #b91c1c 0%, #9e221b 100%) !important;
+        box-shadow: 0 4px 16px rgba(185, 28, 28, 0.35);
+    }
+
+    .espresso-btn-crimson:hover:not(:disabled) {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+    }
+
+    .espresso-gold-card {
+        background: linear-gradient(135deg, rgba(229, 181, 103, 0.18) 0%, rgba(180, 120, 40, 0.10) 100%) !important;
+        border: 1px solid rgba(229, 181, 103, 0.42) !important;
+    }
+
+    html.dark .espresso-gold-card {
+        background: linear-gradient(135deg, rgba(229, 181, 103, 0.20) 0%, rgba(120, 74, 24, 0.22) 100%) !important;
+        border: 1px solid rgba(229, 181, 103, 0.38) !important;
     }
 
     html.dark .bg-gray-50:not(.min-h-screen) {
