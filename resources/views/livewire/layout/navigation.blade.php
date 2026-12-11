@@ -46,11 +46,11 @@
     }
 }" @theme-changed.window="dark = $event.detail.dark"
     x-on:livewire:navigated.window="currentPath = window.location.pathname; open = false;"
-    @scroll.window="scrolled = window.scrollY > 10">
+    @scroll.window.passive="const next = window.scrollY > 10; if (scrolled !== next) scrolled = next;">
 <nav
     :class="{{ $isEspressoRole ? "(scrolled ? 'md:pt-3 md:px-8 lg:px-14' : 'md:pt-0 md:px-0')" : "''" }}"
     class="sticky top-0 z-40 transform-gpu transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] {{ $isEspressoRole ? 'text-stone-900 dark:text-[#F8F4EE] relative md:overflow-visible' : 'bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 shadow-xs' }}">
-    <div :class="{{ $isEspressoRole ? "(scrolled ? (dark ? 'bg-[#3a1410]/95 md:bg-[#231510]/90 backdrop-blur-xl md:max-w-7xl md:rounded-[28px] md:px-6 border-b md:border border-[#E5B567]/30 shadow-[0_14px_36px_rgba(0,0,0,0.45)]' : 'bg-[#FFFDF9]/95 md:bg-[#FFFDF9]/92 backdrop-blur-xl md:max-w-7xl md:rounded-[28px] md:px-6 border-b md:border border-amber-900/20 shadow-[0_12px_32px_rgba(28,20,16,0.12)]') : (dark ? 'bg-gradient-to-r from-[#6B1414] via-[#3F1511] to-[#1E130E] md:max-w-full rounded-none border-b border-[#E5B567]/20 shadow-md' : 'bg-gradient-to-r from-[#FFFDF9]/92 via-[#FDF6EB]/92 to-[#F7EBD9]/92 backdrop-blur-md md:max-w-full rounded-none border-b border-amber-900/15 shadow-sm'))" : "''" }}"
+    <div :class="{{ $isEspressoRole ? "(scrolled ? (dark ? 'bg-[#3a1410]/96 md:bg-[#231510]/95 backdrop-blur-sm md:max-w-7xl md:rounded-[28px] md:px-6 border-b md:border border-[#E5B567]/30 shadow-[0_12px_28px_rgba(0,0,0,0.4)]' : 'bg-[#FFFDF9]/96 md:bg-[#FFFDF9]/95 backdrop-blur-sm md:max-w-7xl md:rounded-[28px] md:px-6 border-b md:border border-amber-900/20 shadow-[0_10px_24px_rgba(28,20,16,0.1)]') : (dark ? 'bg-gradient-to-r from-[#6B1414] via-[#3F1511] to-[#1E130E] md:max-w-full rounded-none border-b border-[#E5B567]/20 shadow-md' : 'bg-gradient-to-r from-[#FFFDF9]/96 via-[#FDF6EB]/96 to-[#F7EBD9]/96 md:max-w-full rounded-none border-b border-amber-900/15 shadow-sm'))" : "''" }}"
         class="w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10 overflow-hidden md:overflow-visible transition-[max-width,border-radius,padding,background-color,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
         @if ($isEspressoRole)
             <!-- Ornamen Daun Kopi Emas Tipis di Kanan (fade-out halus saat menyusut jadi pill) -->
@@ -405,7 +405,7 @@
 
 @if ($role === 'sales')
     <!-- Mobile Sticky Bottom Tab Bar (Sales - 4 Tabs Espresso Crimson) -->
-    <div class="fixed bottom-0 inset-x-0 z-50 md:hidden bg-[#FFFDF9]/95 dark:bg-[#1C1410]/95 backdrop-blur-lg border-t border-stone-200 dark:border-[#E5B567]/20 shadow-[0_-6px_24px_rgba(0,0,0,0.35)]">
+    <div class="fixed bottom-0 inset-x-0 z-50 md:hidden bg-[#FFFDF9]/98 dark:bg-[#1C1410]/98 border-t border-stone-200 dark:border-[#E5B567]/20 shadow-[0_-6px_20px_rgba(0,0,0,0.28)]">
         <div class="grid grid-cols-4 h-16">
             <a href="{{ route('sales.kasir') }}"
                 :class="currentPath === '{{ $navPath('sales.kasir') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
@@ -467,7 +467,7 @@
 
 @if ($role === 'produksi')
     <!-- Mobile Sticky Bottom Tab Bar (Produksi - 4 Tabs Espresso Crimson) -->
-    <div class="fixed bottom-0 inset-x-0 z-50 md:hidden bg-[#FFFDF9]/95 dark:bg-[#1C1410]/95 backdrop-blur-lg border-t border-stone-200 dark:border-[#E5B567]/20 shadow-[0_-6px_24px_rgba(0,0,0,0.35)]">
+    <div class="fixed bottom-0 inset-x-0 z-50 md:hidden bg-[#FFFDF9]/98 dark:bg-[#1C1410]/98 border-t border-stone-200 dark:border-[#E5B567]/20 shadow-[0_-6px_20px_rgba(0,0,0,0.28)]">
         <div class="grid grid-cols-4 h-16">
             <a href="{{ route('produksi.restock-lapak') }}"
                 :class="currentPath === '{{ $navPath('produksi.restock-lapak') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
@@ -520,7 +520,7 @@
 
 @if ($role === 'management')
     <!-- Mobile Sticky Bottom Tab Bar (Management - 5 Tabs Espresso Crimson) -->
-    <div class="fixed bottom-0 inset-x-0 z-50 md:hidden bg-[#FFFDF9]/95 dark:bg-[#1C1410]/95 backdrop-blur-lg border-t border-stone-200 dark:border-[#E5B567]/20 shadow-[0_-6px_24px_rgba(0,0,0,0.35)]">
+    <div class="fixed bottom-0 inset-x-0 z-50 md:hidden bg-[#FFFDF9]/98 dark:bg-[#1C1410]/98 border-t border-stone-200 dark:border-[#E5B567]/20 shadow-[0_-6px_20px_rgba(0,0,0,0.28)]">
         <div class="grid grid-cols-5 h-16">
             <a href="{{ route('management.analisis-penjualan') }}"
                 :class="currentPath === '{{ $navPath('management.analisis-penjualan') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
@@ -610,7 +610,7 @@
             </a>
         </div>
 
-        <div class="bg-[#FFFDF9]/95 dark:bg-[#1C1410]/95 backdrop-blur-lg border-t border-stone-200 dark:border-[#E5B567]/20 shadow-[0_-6px_24px_rgba(0,0,0,0.35)]">
+        <div class="bg-[#FFFDF9]/98 dark:bg-[#1C1410]/98 border-t border-stone-200 dark:border-[#E5B567]/20 shadow-[0_-6px_20px_rgba(0,0,0,0.28)]">
             <div class="grid grid-cols-5 h-16">
                 <a href="{{ route('admin.dashboard') }}"
                     :class="currentPath === '{{ $navPath('admin.dashboard') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
