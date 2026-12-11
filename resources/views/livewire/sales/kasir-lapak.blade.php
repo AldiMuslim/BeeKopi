@@ -567,7 +567,7 @@
                 <!-- Floating Mobile Checkout Bar (Positioned above fixed bottom nav) -->
                 <template x-if="cartItems.length > 0">
                     <div
-                        class="lg:hidden fixed bottom-[72px] left-3.5 right-3.5 z-40 bg-[#1C1410]/95 backdrop-blur-md text-[#F8F4EE] p-3 rounded-2xl shadow-xl border border-[#E5B567]/35 flex items-center justify-between gap-3 transform-gpu">
+                        class="lg:hidden fixed bottom-[84px] left-3.5 right-3.5 z-40 bg-[#1C1410]/95 backdrop-blur-sm text-[#F8F4EE] p-3 rounded-2xl shadow-xl border border-[#E5B567]/35 flex items-center justify-between gap-3 transform-gpu">
                         <div>
                             <span class="text-[10px] text-[#E5B567] font-bold uppercase block">
                                 <span x-text="totalCup"></span> Cup di Keranjang

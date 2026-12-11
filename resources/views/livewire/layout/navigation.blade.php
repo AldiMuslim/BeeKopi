@@ -26,8 +26,8 @@
     $pillActive = 'bg-red-700 text-white border border-red-600/30 shadow-sm dark:bg-[#B91C1C] dark:text-[#F8F4EE] dark:border-red-400/30 dark:shadow-[0_2px_10px_rgba(185,28,28,0.4)] font-bold';
     $pillIdle = 'text-stone-700 hover:text-stone-900 hover:bg-stone-900/5 dark:text-[#F8F4EE]/75 dark:hover:text-[#F8F4EE] dark:hover:bg-white/10 font-semibold border border-transparent';
     $espressoPill = fn(string $routeName, string $px = 'px-3') => ':class="currentPath === \'' . $navPath($routeName) . '\' ? \'' . $pillActive . '\' : \'' . $pillIdle . '\'" class="inline-flex items-center gap-1.5 ' . $px . ' py-1.5 rounded-lg text-xs transition whitespace-nowrap"';
-    $tabActive = 'bg-gradient-to-b from-[#B91C1C]/20 to-transparent text-red-700 dark:text-[#F8F4EE] font-bold';
-    $tabIdle = 'text-stone-500 dark:text-stone-400 font-medium hover:text-stone-800 dark:hover:text-[#F8F4EE]';
+    $tabActive = 'bg-[#DC2626] dark:bg-[#B91C1C] text-white rounded-full shadow-sm font-bold';
+    $tabIdle = 'text-stone-600 dark:text-stone-400 font-medium hover:text-stone-900 dark:hover:text-[#F8F4EE] rounded-full';
 @endphp
 
 <div class="contents" x-data="{
@@ -404,14 +404,13 @@
 </nav>
 
 @if ($role === 'sales')
-    <!-- Mobile Sticky Bottom Tab Bar (Sales - 4 Tabs Espresso Crimson) -->
-    <div class="fixed bottom-0 inset-x-0 z-50 md:hidden bg-[#FFFDF9]/98 dark:bg-[#1C1410]/98 border-t border-stone-200 dark:border-[#E5B567]/20 shadow-[0_-6px_20px_rgba(0,0,0,0.28)]">
-        <div class="grid grid-cols-4 h-16">
+    <!-- Mobile Floating Pill Bottom Tab Bar (Sales - 4 Tabs) -->
+    <div class="fixed bottom-3 inset-x-3 z-50 md:hidden rounded-full p-1.5 bg-[#FFFDF9]/95 dark:bg-[#1C1410]/95 border border-stone-200 dark:border-[#E5B567]/25 shadow-[0_10px_28px_rgba(0,0,0,0.22)]">
+        <div class="grid grid-cols-4 h-13 gap-1">
             <a href="{{ route('sales.kasir') }}"
                 :class="currentPath === '{{ $navPath('sales.kasir') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
-                class="relative flex flex-col items-center justify-center gap-1 text-[11px] transition">
-                <span x-show="currentPath === '{{ $navPath('sales.kasir') }}'" class="absolute top-0 inset-x-3 h-[3px] rounded-b-full bg-[#EF4444]"></span>
-                <svg class="w-5 h-5" :class="currentPath === '{{ $navPath('sales.kasir') }}' ? 'text-red-600 dark:text-[#EF4444]' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16 10a4 4 0 0 1-8 0" />
@@ -421,17 +420,16 @@
 
             <a href="{{ route('sales.penerimaan-stok') }}"
                 :class="currentPath === '{{ $navPath('sales.penerimaan-stok') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
-                class="relative flex flex-col items-center justify-center gap-1 text-[11px] transition">
-                <span x-show="currentPath === '{{ $navPath('sales.penerimaan-stok') }}'" class="absolute top-0 inset-x-3 h-[3px] rounded-b-full bg-[#EF4444]"></span>
+                class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
                 <div class="relative">
-                    <svg class="w-5 h-5" :class="currentPath === '{{ $navPath('sales.penerimaan-stok') }}' ? 'text-red-600 dark:text-[#EF4444]' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m7.5 4.27 9 5.15" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="m3.3 7 8.7 5 8.7-5" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 22V12" />
                     </svg>
                     @if ($pendingRestockCount > 0)
-                        <span class="absolute -top-1.5 -right-2.5 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold tabular-nums bg-[#B91C1C] text-white ring-2 ring-[#1C1410]">
+                        <span class="absolute -top-1.5 -right-2.5 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold tabular-nums bg-[#B91C1C] text-white ring-2 ring-white dark:ring-[#1C1410]">
                             {{ $pendingRestockCount > 99 ? '99+' : $pendingRestockCount }}
                         </span>
                     @endif
@@ -441,9 +439,8 @@
 
             <a href="{{ route('sales.laporan-penutupan') }}"
                 :class="currentPath === '{{ $navPath('sales.laporan-penutupan') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
-                class="relative flex flex-col items-center justify-center gap-1 text-[11px] transition">
-                <span x-show="currentPath === '{{ $navPath('sales.laporan-penutupan') }}'" class="absolute top-0 inset-x-3 h-[3px] rounded-b-full bg-[#EF4444]"></span>
-                <svg class="w-5 h-5" :class="currentPath === '{{ $navPath('sales.laporan-penutupan') }}' ? 'text-red-600 dark:text-[#EF4444]' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="m9 14 2 2 4-4" />
@@ -453,9 +450,8 @@
 
             <a href="{{ route('profile.edit') }}"
                 :class="currentPath === '{{ $navPath('profile.edit') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
-                class="relative flex flex-col items-center justify-center gap-1 text-[11px] transition">
-                <span x-show="currentPath === '{{ $navPath('profile.edit') }}'" class="absolute top-0 inset-x-3 h-[3px] rounded-b-full bg-[#EF4444]"></span>
-                <svg class="w-5 h-5" :class="currentPath === '{{ $navPath('profile.edit') }}' ? 'text-red-600 dark:text-[#EF4444]' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <circle cx="12" cy="8" r="4" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M20 21a8 8 0 0 0-16 0" />
                 </svg>
@@ -466,14 +462,13 @@
 @endif
 
 @if ($role === 'produksi')
-    <!-- Mobile Sticky Bottom Tab Bar (Produksi - 4 Tabs Espresso Crimson) -->
-    <div class="fixed bottom-0 inset-x-0 z-50 md:hidden bg-[#FFFDF9]/98 dark:bg-[#1C1410]/98 border-t border-stone-200 dark:border-[#E5B567]/20 shadow-[0_-6px_20px_rgba(0,0,0,0.28)]">
-        <div class="grid grid-cols-4 h-16">
+    <!-- Mobile Floating Pill Bottom Tab Bar (Produksi - 4 Tabs) -->
+    <div class="fixed bottom-3 inset-x-3 z-50 md:hidden rounded-full p-1.5 bg-[#FFFDF9]/95 dark:bg-[#1C1410]/95 border border-stone-200 dark:border-[#E5B567]/25 shadow-[0_10px_28px_rgba(0,0,0,0.22)]">
+        <div class="grid grid-cols-4 h-13 gap-1">
             <a href="{{ route('produksi.restock-lapak') }}"
                 :class="currentPath === '{{ $navPath('produksi.restock-lapak') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
-                class="relative flex flex-col items-center justify-center gap-1 text-[11px] transition">
-                <span x-show="currentPath === '{{ $navPath('produksi.restock-lapak') }}'" class="absolute top-0 inset-x-3 h-[3px] rounded-b-full bg-[#EF4444]"></span>
-                <svg class="w-5 h-5" :class="currentPath === '{{ $navPath('produksi.restock-lapak') }}' ? 'text-red-600 dark:text-[#EF4444]' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0-4-4m4 4-4 4m0 6H4m0 0 4 4m-4-4 4-4" />
                 </svg>
                 <span>Restock</span>
@@ -481,9 +476,8 @@
 
             <a href="{{ route('produksi.bahan-baku') }}"
                 :class="currentPath === '{{ $navPath('produksi.bahan-baku') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
-                class="relative flex flex-col items-center justify-center gap-1 text-[11px] transition">
-                <span x-show="currentPath === '{{ $navPath('produksi.bahan-baku') }}'" class="absolute top-0 inset-x-3 h-[3px] rounded-b-full bg-[#EF4444]"></span>
-                <svg class="w-5 h-5" :class="currentPath === '{{ $navPath('produksi.bahan-baku') }}' ? 'text-red-600 dark:text-[#EF4444]' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m7.5 4.27 9 5.15" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="m3.3 7 8.7 5 8.7-5M12 22V12" />
@@ -493,9 +487,8 @@
 
             <a href="{{ route('produksi.racik-kopi') }}"
                 :class="currentPath === '{{ $navPath('produksi.racik-kopi') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
-                class="relative flex flex-col items-center justify-center gap-1 text-[11px] transition">
-                <span x-show="currentPath === '{{ $navPath('produksi.racik-kopi') }}'" class="absolute top-0 inset-x-3 h-[3px] rounded-b-full bg-[#EF4444]"></span>
-                <svg class="w-5 h-5" :class="currentPath === '{{ $navPath('produksi.racik-kopi') }}' ? 'text-red-600 dark:text-[#EF4444]' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10 2v7.31" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M14 9.3V1.99" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 2h7" />
@@ -506,9 +499,8 @@
 
             <a href="{{ route('profile.edit') }}"
                 :class="currentPath === '{{ $navPath('profile.edit') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
-                class="relative flex flex-col items-center justify-center gap-1 text-[11px] transition">
-                <span x-show="currentPath === '{{ $navPath('profile.edit') }}'" class="absolute top-0 inset-x-3 h-[3px] rounded-b-full bg-[#EF4444]"></span>
-                <svg class="w-5 h-5" :class="currentPath === '{{ $navPath('profile.edit') }}' ? 'text-red-600 dark:text-[#EF4444]' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <circle cx="12" cy="8" r="4" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M20 21a8 8 0 0 0-16 0" />
                 </svg>
@@ -519,14 +511,13 @@
 @endif
 
 @if ($role === 'management')
-    <!-- Mobile Sticky Bottom Tab Bar (Management - 5 Tabs Espresso Crimson) -->
-    <div class="fixed bottom-0 inset-x-0 z-50 md:hidden bg-[#FFFDF9]/98 dark:bg-[#1C1410]/98 border-t border-stone-200 dark:border-[#E5B567]/20 shadow-[0_-6px_20px_rgba(0,0,0,0.28)]">
-        <div class="grid grid-cols-5 h-16">
+    <!-- Mobile Floating Pill Bottom Tab Bar (Management - 5 Tabs) -->
+    <div class="fixed bottom-3 inset-x-3 z-50 md:hidden rounded-full p-1.5 bg-[#FFFDF9]/95 dark:bg-[#1C1410]/95 border border-stone-200 dark:border-[#E5B567]/25 shadow-[0_10px_28px_rgba(0,0,0,0.22)]">
+        <div class="grid grid-cols-5 h-13 gap-1">
             <a href="{{ route('management.analisis-penjualan') }}"
                 :class="currentPath === '{{ $navPath('management.analisis-penjualan') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
-                class="relative flex flex-col items-center justify-center gap-1 text-[10px] transition">
-                <span x-show="currentPath === '{{ $navPath('management.analisis-penjualan') }}'" class="absolute top-0 inset-x-2 h-[3px] rounded-b-full bg-[#EF4444]"></span>
-                <svg class="w-5 h-5" :class="currentPath === '{{ $navPath('management.analisis-penjualan') }}' ? 'text-red-600 dark:text-[#EF4444]' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M18 17V9m-5 8V5m-5 12v-3" />
                 </svg>
                 <span>Trend</span>
@@ -534,9 +525,8 @@
 
             <a href="{{ route('management.laba-rugi') }}"
                 :class="currentPath === '{{ $navPath('management.laba-rugi') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
-                class="relative flex flex-col items-center justify-center gap-1 text-[10px] transition">
-                <span x-show="currentPath === '{{ $navPath('management.laba-rugi') }}'" class="absolute top-0 inset-x-2 h-[3px] rounded-b-full bg-[#EF4444]"></span>
-                <svg class="w-5 h-5" :class="currentPath === '{{ $navPath('management.laba-rugi') }}' ? 'text-red-600 dark:text-[#EF4444]' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="9" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.8 9A2 2 0 0 0 13 8h-2a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4h-2a2 2 0 0 1-1.8-1M12 6v2m0 8v2" />
                 </svg>
@@ -545,9 +535,8 @@
 
             <a href="{{ route('management.verifikasi') }}"
                 :class="currentPath === '{{ $navPath('management.verifikasi') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
-                class="relative flex flex-col items-center justify-center gap-1 text-[10px] transition">
-                <span x-show="currentPath === '{{ $navPath('management.verifikasi') }}'" class="absolute top-0 inset-x-2 h-[3px] rounded-b-full bg-[#EF4444]"></span>
-                <svg class="w-5 h-5" :class="currentPath === '{{ $navPath('management.verifikasi') }}' ? 'text-red-600 dark:text-[#EF4444]' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span>Verifikasi</span>
@@ -555,9 +544,8 @@
 
             <a href="{{ route('management.alokasi-stok') }}"
                 :class="currentPath === '{{ $navPath('management.alokasi-stok') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
-                class="relative flex flex-col items-center justify-center gap-1 text-[10px] transition">
-                <span x-show="currentPath === '{{ $navPath('management.alokasi-stok') }}'" class="absolute top-0 inset-x-2 h-[3px] rounded-b-full bg-[#EF4444]"></span>
-                <svg class="w-5 h-5" :class="currentPath === '{{ $navPath('management.alokasi-stok') }}' ? 'text-red-600 dark:text-[#EF4444]' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0-4-4m4 4-4 4m0 6H4m0 0 4 4m-4-4 4-4" />
                 </svg>
                 <span>Alokasi</span>
@@ -565,9 +553,8 @@
 
             <a href="{{ route('profile.edit') }}"
                 :class="currentPath === '{{ $navPath('profile.edit') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
-                class="relative flex flex-col items-center justify-center gap-1 text-[10px] transition">
-                <span x-show="currentPath === '{{ $navPath('profile.edit') }}'" class="absolute top-0 inset-x-2 h-[3px] rounded-b-full bg-[#EF4444]"></span>
-                <svg class="w-5 h-5" :class="currentPath === '{{ $navPath('profile.edit') }}' ? 'text-red-600 dark:text-[#EF4444]' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <circle cx="12" cy="8" r="4" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M20 21a8 8 0 0 0-16 0" />
                 </svg>
@@ -578,11 +565,11 @@
 @endif
 
 @if ($role === 'admin')
-    <!-- Mobile Sticky Bottom Tab Bar (Admin - 5 Tabs + Drawer Menu) -->
-    <div x-data="{ moreOpen: false }" x-on:livewire:navigated.window="moreOpen = false" class="fixed bottom-0 inset-x-0 z-50 md:hidden">
+    <!-- Mobile Floating Pill Bottom Tab Bar (Admin - 5 Tabs + Drawer Menu) -->
+    <div x-data="{ moreOpen: false }" x-on:livewire:navigated.window="moreOpen = false" class="fixed bottom-3 inset-x-3 z-50 md:hidden">
         <!-- Popover Menu Lainnya (Bahan Baku, Audit Log, Akun) -->
         <div x-show="moreOpen" @click.outside="moreOpen = false" x-transition.duration.150ms style="display: none;"
-            class="mx-3 mb-2 p-2 rounded-2xl bg-[#FFFDF9]/95 dark:bg-[#1C1410]/95 backdrop-blur-xl border border-stone-200 dark:border-[#E5B567]/25 shadow-2xl space-y-1">
+            class="mb-2.5 p-2 rounded-2xl bg-[#FFFDF9]/95 dark:bg-[#1C1410]/95 backdrop-blur-sm border border-stone-200 dark:border-[#E5B567]/25 shadow-2xl space-y-1">
             <a href="{{ route('admin.bahan-baku') }}"
                 :class="currentPath === '{{ $navPath('admin.bahan-baku') }}' ? 'bg-red-50 text-red-700 dark:bg-[#B91C1C]/25 dark:text-[#F8F4EE]' : 'text-stone-700 dark:text-[#C8B9A6] hover:bg-stone-100 dark:hover:bg-[#2D2019]'"
                 class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition">
@@ -610,13 +597,12 @@
             </a>
         </div>
 
-        <div class="bg-[#FFFDF9]/98 dark:bg-[#1C1410]/98 border-t border-stone-200 dark:border-[#E5B567]/20 shadow-[0_-6px_20px_rgba(0,0,0,0.28)]">
-            <div class="grid grid-cols-5 h-16">
+        <div class="rounded-full p-1.5 bg-[#FFFDF9]/95 dark:bg-[#1C1410]/95 border border-stone-200 dark:border-[#E5B567]/25 shadow-[0_10px_28px_rgba(0,0,0,0.22)]">
+            <div class="grid grid-cols-5 h-13 gap-1">
                 <a href="{{ route('admin.dashboard') }}"
                     :class="currentPath === '{{ $navPath('admin.dashboard') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
-                    class="relative flex flex-col items-center justify-center gap-1 text-[10px] transition">
-                    <span x-show="currentPath === '{{ $navPath('admin.dashboard') }}'" class="absolute top-0 inset-x-2 h-[3px] rounded-b-full bg-[#EF4444]"></span>
-                    <svg class="w-5 h-5" :class="currentPath === '{{ $navPath('admin.dashboard') }}' ? 'text-red-600 dark:text-[#EF4444]' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
                     </svg>
@@ -625,9 +611,8 @@
 
                 <a href="{{ route('admin.users') }}"
                     :class="currentPath === '{{ $navPath('admin.users') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
-                    class="relative flex flex-col items-center justify-center gap-1 text-[10px] transition">
-                    <span x-show="currentPath === '{{ $navPath('admin.users') }}'" class="absolute top-0 inset-x-2 h-[3px] rounded-b-full bg-[#EF4444]"></span>
-                    <svg class="w-5 h-5" :class="currentPath === '{{ $navPath('admin.users') }}' ? 'text-red-600 dark:text-[#EF4444]' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                     </svg>
@@ -636,9 +621,8 @@
 
                 <a href="{{ route('admin.lapak') }}"
                     :class="currentPath === '{{ $navPath('admin.lapak') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
-                    class="relative flex flex-col items-center justify-center gap-1 text-[10px] transition">
-                    <span x-show="currentPath === '{{ $navPath('admin.lapak') }}'" class="absolute top-0 inset-x-2 h-[3px] rounded-b-full bg-[#EF4444]"></span>
-                    <svg class="w-5 h-5" :class="currentPath === '{{ $navPath('admin.lapak') }}' ? 'text-red-600 dark:text-[#EF4444]' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -648,9 +632,8 @@
 
                 <a href="{{ route('admin.produk') }}"
                     :class="currentPath === '{{ $navPath('admin.produk') }}' ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
-                    class="relative flex flex-col items-center justify-center gap-1 text-[10px] transition">
-                    <span x-show="currentPath === '{{ $navPath('admin.produk') }}'" class="absolute top-0 inset-x-2 h-[3px] rounded-b-full bg-[#EF4444]"></span>
-                    <svg class="w-5 h-5" :class="currentPath === '{{ $navPath('admin.produk') }}' ? 'text-red-600 dark:text-[#EF4444]' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                     </svg>
@@ -659,9 +642,8 @@
 
                 <button type="button" @click="moreOpen = !moreOpen"
                     :class="['{{ $navPath('admin.bahan-baku') }}', '{{ $navPath('admin.audit-log') }}', '{{ $navPath('profile.edit') }}'].includes(currentPath) ? '{{ $tabActive }}' : '{{ $tabIdle }}'"
-                    class="relative flex flex-col items-center justify-center gap-1 text-[10px] transition">
-                    <span x-show="['{{ $navPath('admin.bahan-baku') }}', '{{ $navPath('admin.audit-log') }}', '{{ $navPath('profile.edit') }}'].includes(currentPath)" class="absolute top-0 inset-x-2 h-[3px] rounded-b-full bg-[#EF4444]"></span>
-                    <svg class="w-5 h-5" :class="['{{ $navPath('admin.bahan-baku') }}', '{{ $navPath('admin.audit-log') }}', '{{ $navPath('profile.edit') }}'].includes(currentPath) ? 'text-red-600 dark:text-[#EF4444]' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    class="relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[10px] transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
                     <span>Lainnya</span>
